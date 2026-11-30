@@ -8,7 +8,6 @@ import {
   type Lang,
 } from '../i18n';
 import type { BrandLogos, FilterOptions, Game } from '../types';
-import { BrandMark } from './BrandMark';
 import { GameCard } from './GameCard';
 
 interface LibraryHomeProps {
@@ -33,7 +32,6 @@ interface LibraryHomeProps {
 }
 
 export function LibraryHome({
-  logos,
   lang,
   games,
   allGames,
@@ -90,11 +88,8 @@ export function LibraryHome({
           <img src="/brand/blob-rose.webp" alt="" className="doodle absolute top-6 right-1/3 w-56 opacity-35 hidden lg:block" />
         </div>
         <img src="/brand/doodle-sun.png" alt="" aria-hidden="true" className="doodle doodle-float absolute top-5 right-5 sm:top-8 sm:right-10 w-14 sm:w-24 opacity-90" />
-        <img src="/brand/doodle-grid.png" alt="" aria-hidden="true" className="doodle absolute top-28 right-10 w-24 rotate-6 opacity-90 hidden lg:block" />
-        <img src="/brand/doodle-zigzag.png" alt="" aria-hidden="true" className="doodle absolute bottom-6 right-1/4 w-20 opacity-70 hidden lg:block" />
 
-        <div className="space-y-5 pr-14 sm:pr-28 lg:pr-48">
-          <BrandMark logos={logos} lang={lang} variant="hero" />
+        <div className="pr-14 sm:pr-28">
           <div className="space-y-3 max-w-3xl">
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-onyx tracking-tight leading-[1.1] text-balance">
               {t.heroTitle}
