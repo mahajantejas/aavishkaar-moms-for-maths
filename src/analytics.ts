@@ -1,90 +1,76 @@
-// Privacy-first usage analytics (PostHog, cookieless).
+// Privacy-first usage analytics (Google Analytics 4, Consent Mode denied).
 //
-// - No cookies, localStorage or sessionStorage (cookieless_mode: 'always').
-//   Unique visitors are counted by PostHog with a server-side hash that
-//   rotates daily, so no cookie banner is needed.
-// - No login, no identify(), no person profiles, no autocapture, no session
-//   recording. Only the 5 events below are sent.
-// - If VITE_POSTHOG_KEY is blank (local dev, previews) nothing is loaded or sent.
+// - Consent Mode defaults every storage type to 'denied' before the tag loads,
+//   so GA4 sends cookieless pings and sets, reads or accesses no cookies.
+//   No cookie banner is needed.
+// - No login, no user ID, Google signals and ad personalisation off.
+//   Only the 5 events below are sent.
+// - If VITE_GA_MEASUREMENT_ID is blank (local dev, previews) nothing loads.
 //
-// PostHog project setup (one-time): Settings → Project → Web analytics →
-// turn on "Cookieless server hash mode"; also turn on "Discard client IP data".
-// Without the hash setting PostHog ignores cookieless events.
+// Caveat: GA4 makes consent-denied events fully reportable only once
+// behavioural modelling activates, which needs consenting users and volume.
+// Expect thin GA4 standard reports; use Cloudflare Web Analytics for visits,
+// and DebugView / Realtime to verify events.
 //
 // Events (see the Hosting, Content & Metrics plan, section 3):
-//   $pageview        automatic, once per site load
+//   page_view        automatic, once per site load
 //   library_searched query (cleaned), results_count
 //   library_filtered grade, domain, outcome
 //   game_opened      game_id, grade, domain
 //   video_opened     game_id, platform (youtube | instagram), mode (inline | external)
 // Every event also carries `lang` (en | hi), the UI language.
 
-const KEY = ((import.meta.env.VITE_POSTHOG_KEY as string | undefined) || '').trim();
-const HOST =
-  ((import.meta.env.VITE_POSTHOG_HOST as string | undefined) || '').trim() ||
-  'https://us.i.posthog.com';
+const MEASUREMENT_ID = ((import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined) || '').trim();
 
 type Props = Record<string, string | number | boolean | null>;
 
-interface PostHogStub {
-  capture: (event: string, props?: Props) => void;
-  register: (props: Props) => void;
-}
-
 declare global {
   interface Window {
-    posthog?: PostHogStub;
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
 let started = false;
+let currentLang = 'en';
 
-/**
- * Loads PostHog without an npm dependency, using the same queue-stub pattern
- * as PostHog's official HTML snippet: calls made before the script arrives are
- * queued on window.posthog and replayed by array.js once it loads.
- */
 export function initAnalytics(lang: string): void {
-  if (started || !KEY || typeof window === 'undefined') return;
+  currentLang = lang;
+  if (started || !MEASUREMENT_ID || typeof window === 'undefined') return;
   started = true;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const stub: any = [];
-  stub._i = [];
-  stub.__SV = 1;
-  for (const method of ['capture', 'register', 'unregister', 'set_config', 'opt_out_capturing']) {
-    stub[method] = (...args: unknown[]) => stub.push([method, ...args]);
-  }
-  stub.init = (token: string, config: object, name?: string) => stub._i.push([token, config, name]);
-  stub.toString = () => 'posthog (stub)';
-  window.posthog = stub;
+  window.dataLayer = window.dataLayer || [];
+  // gtag must push the `arguments` object itself, not an array copy.
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments);
+  };
 
-  stub.init(KEY, {
-    api_host: HOST,
-    defaults: '2026-01-30',
-    cookieless_mode: 'always',
-    person_profiles: 'never',
-    autocapture: false,
-    capture_pageview: true,
-    capture_pageleave: false,
-    disable_session_recording: true,
-    disable_surveys: true,
-    advanced_disable_feature_flags: true,
-    respect_dnt: true,
+  // Must run before 'config' so no cookie is ever written.
+  window.gtag('consent', 'default', {
+    analytics_storage: 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
   });
-  stub.register({ lang });
+  window.gtag('js', new Date());
+  window.gtag('config', MEASUREMENT_ID, {
+    send_page_view: true,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    lang,
+  });
 
   const script = document.createElement('script');
   script.async = true;
-  script.crossOrigin = 'anonymous';
-  script.src = `${HOST.replace('.i.posthog.com', '-assets.i.posthog.com')}/static/array.js`;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`;
   document.head.appendChild(script);
 }
 
 function capture(event: string, props: Props): void {
-  if (!started || !window.posthog) return;
+  if (!started || !window.gtag) return;
   try {
-    window.posthog.capture(event, props);
+    window.gtag('event', event, { ...props, lang: currentLang });
   } catch {
     // Analytics must never break the library.
   }
@@ -92,8 +78,7 @@ function capture(event: string, props: Props): void {
 
 /** Keeps the `lang` property on every later event in sync with the UI toggle. */
 export function setAnalyticsLang(lang: string): void {
-  if (!started || !window.posthog) return;
-  window.posthog.register({ lang });
+  currentLang = lang;
 }
 
 /**
