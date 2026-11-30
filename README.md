@@ -43,7 +43,37 @@ Without `VITE_LIBRARY_CSV_URL` the app uses the bundled snapshot in
 
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variable: `VITE_LIBRARY_CSV_URL` = the published CSV URL
+- Environment variables:
+  - `VITE_LIBRARY_CSV_URL` = the published CSV URL
+  - `VITE_GA_MEASUREMENT_ID` = GA4 Measurement ID (optional, see below)
 
 `npm run build` first refreshes `src/data/library.csv` from the sheet (the
 fallback used if Google is unreachable), then runs `vite build`.
+
+## Usage analytics
+
+The site sends 5 anonymous events to Google Analytics 4 with Consent Mode set
+to `denied` for all storage before the tag loads: GA4 sends cookieless pings
+and sets no cookies, there is no login or personal data, so no cookie banner.
+If `VITE_GA_MEASUREMENT_ID` is blank nothing is loaded. See `src/analytics.ts`.
+
+| Event | Fires when | Parameters |
+| --- | --- | --- |
+| `page_view` | Site opens | automatic (referrer, device, country) + `lang` |
+| `library_searched` | Search box settles for 800 ms | `query` (lower-cased, digit runs of 6+ removed, max 60 chars), `results_count` |
+| `library_filtered` | Grade, domain or outcome filter changes | `grade`, `domain`, `outcome` |
+| `game_opened` | A game card is opened | `game_id`, `grade`, `domain` |
+| `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `platform`, `mode` (inline / external) |
+
+One-time GA4 setup: register `query`, `results_count`, `grade`, `domain`,
+`outcome`, `game_id`, `platform`, `mode` and `lang` as event-scoped custom
+dimensions/metrics (Admin → Custom definitions), and mark `video_opened` as a
+key event.
+
+**Known limit:** GA4 makes consent-denied events fully reportable only after
+behavioural modelling activates, which needs consenting users and volume. With
+no banner, standard reports may stay thin. Verify events in DebugView /
+Realtime, and use Cloudflare Web Analytics for visit counts.
+
+Cloudflare Web Analytics (visit counts, no code) is a separate toggle:
+Pages project → Metrics → Web Analytics → Enable.
