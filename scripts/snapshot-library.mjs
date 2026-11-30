@@ -23,6 +23,7 @@ try {
   if (!header.includes('status') || !header.includes('grade')) {
     throw new Error('response does not look like the Library tab (missing Status/Grade headers)');
   }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, text);
   console.log(`[snapshot] Saved ${text.split(/\r?\n/).length - 1} rows to src/data/library.csv`);
 } catch (err) {
