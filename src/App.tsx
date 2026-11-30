@@ -1,8 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Calculator, Languages, Shapes } from 'lucide-react';
 import { BrandMark } from './components/BrandMark';
 import { GameDetailsView } from './components/GameDetailsView';
 import { LibraryHome } from './components/LibraryHome';
+import {
+  cleanSearchQuery,
+  initAnalytics,
+  setAnalyticsLang,
+  trackFilter,
+  trackGameOpened,
+  trackSearch,
+} from './analytics';
 import { UI_TEXT, type Lang } from './i18n';
 import { buildFilterOptions, filterGames, loadGames, recentGames } from './library';
 import type { BrandLogos, Game } from './types';
@@ -40,6 +48,8 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    initAnalytics(lang);
+    setAnalyticsLang(lang);
   }, [lang]);
 
   useEffect(() => {
@@ -66,6 +76,48 @@ export default function App() {
     };
   }, []);
 
+  // library_searched: once the search box has settled for 800 ms, with the
+  // number of results the person actually sees (current filters applied).
+  const lastTrackedSearch = useRef('');
+  useEffect(() => {
+    if (loadingGames) return;
+    const raw = search.trim();
+    if (!raw) {
+      lastTrackedSearch.current = '';
+      return;
+    }
+    const timer = setTimeout(() => {
+      const cleaned = cleanSearchQuery(raw);
+      if (!cleaned || cleaned === lastTrackedSearch.current) return;
+      lastTrackedSearch.current = cleaned;
+      const resultsCount = filterGames(allGames, {
+        search: raw,
+        grade: selectedGrade,
+        topic: selectedTopic,
+        learningOutcome: selectedOutcome,
+      }).length;
+      trackSearch(raw, resultsCount);
+    }, 800);
+    return () => clearTimeout(timer);
+    // Filters are read at fire time; only typing restarts the timer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, allGames, loadingGames]);
+
+  function handleGradeChange(grade: string) {
+    setSelectedGrade(grade);
+    trackFilter({ grade, domain: selectedTopic, outcome: selectedOutcome });
+  }
+
+  function handleTopicChange(topic: string) {
+    setSelectedTopic(topic);
+    trackFilter({ grade: selectedGrade, domain: topic, outcome: selectedOutcome });
+  }
+
+  function handleOutcomeChange(outcome: string) {
+    setSelectedOutcome(outcome);
+    trackFilter({ grade: selectedGrade, domain: selectedTopic, outcome });
+  }
+
   const filters = useMemo(() => buildFilterOptions(allGames), [allGames]);
   const recent = useMemo(() => recentGames(allGames, 3), [allGames]);
   const games = useMemo(
@@ -89,12 +141,14 @@ export default function App() {
 
   function handleOpenTopicFromNav(topic: string) {
     setSelectedTopic(topic);
+    trackFilter({ grade: selectedGrade, domain: topic, outcome: selectedOutcome });
     setSelectedGame(null);
     setView('library');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function handleSelectGame(game: Game) {
+    trackGameOpened(game);
     setSelectedGame(game);
     setView('details');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -197,9 +251,9 @@ export default function App() {
             selectedTopic={selectedTopic}
             selectedOutcome={selectedOutcome}
             onSearchChange={setSearch}
-            onGradeChange={setSelectedGrade}
-            onTopicChange={setSelectedTopic}
-            onOutcomeChange={setSelectedOutcome}
+            onGradeChange={handleGradeChange}
+            onTopicChange={handleTopicChange}
+            onOutcomeChange={handleOutcomeChange}
             onClearFilters={handleClearFilters}
             onSelectGame={handleSelectGame}
           />
