@@ -43,7 +43,31 @@ Without `VITE_LIBRARY_CSV_URL` the app uses the bundled snapshot in
 
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variable: `VITE_LIBRARY_CSV_URL` = the published CSV URL
+- Environment variables:
+  - `VITE_LIBRARY_CSV_URL` = the published CSV URL
+  - `VITE_POSTHOG_KEY`, `VITE_POSTHOG_HOST` = analytics (optional, see below)
 
 `npm run build` first refreshes `src/data/library.csv` from the sheet (the
 fallback used if Google is unreachable), then runs `vite build`.
+
+## Usage analytics
+
+The site sends 5 anonymous events to PostHog in cookieless mode: no cookies or
+browser storage, no login, no personal data, so no cookie banner. If
+`VITE_POSTHOG_KEY` is blank nothing is loaded. See `src/analytics.ts`.
+
+| Event | Fires when | Properties |
+| --- | --- | --- |
+| `$pageview` | Site opens | automatic (referrer, device, country) + `lang` |
+| `library_searched` | Search box settles for 800 ms | `query` (lower-cased, digit runs of 6+ removed, max 60 chars), `results_count` |
+| `library_filtered` | Grade, domain or outcome filter changes | `grade`, `domain`, `outcome` |
+| `game_opened` | A game card is opened | `game_id`, `grade`, `domain` |
+| `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `platform`, `mode` (inline / external) |
+
+One-time PostHog project settings: turn on **Cookieless server hash mode** (Web
+analytics) — PostHog drops cookieless events without it — and **Discard client
+IP data**. Unique visitors reset daily, so weekly "uniques" overcount repeat
+visitors.
+
+Cloudflare Web Analytics (visit counts, no code) is a separate toggle:
+Pages project → Metrics → Web Analytics → Enable.

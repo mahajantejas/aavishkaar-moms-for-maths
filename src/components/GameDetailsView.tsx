@@ -19,6 +19,7 @@ import {
   type Lang,
 } from '../i18n';
 import { extractYouTubeId, type Game } from '../types';
+import { trackVideoOpened } from '../analytics';
 import { GameThumbnail } from './GameThumbnail';
 
 interface GameDetailsViewProps {
@@ -81,7 +82,10 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               {ytId && (
                 <button
                   type="button"
-                  onClick={() => setPlayInline(true)}
+                  onClick={() => {
+                    trackVideoOpened(game.id, 'youtube', 'inline');
+                    setPlayInline(true);
+                  }}
                   className="absolute inset-0 flex items-center justify-center bg-slate-900/20 hover:bg-slate-900/35 transition-colors group"
                   aria-label="Play YouTube video preview"
                 >
@@ -126,6 +130,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               {game.youtubeUrl && (
                 <a
                   href={game.youtubeUrl}
+                  onClick={() => trackVideoOpened(game.id, 'youtube', 'external')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors"
@@ -139,6 +144,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               {game.instagramUrl && (
                 <a
                   href={game.instagramUrl}
+                  onClick={() => trackVideoOpened(game.id, 'instagram', 'external')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
