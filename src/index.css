@@ -1,21 +1,52 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-  }
+/*
+ * Aavishkaar brand tokens (from "Aavishkaar Brand Elements").
+ * Primary: Engineering Orange #c00000, Onyx #3c3c3d, White.
+ * Secondary: Xanthous #F5AF00, Coral Pink #EB9486, Periwinkle #C9C9EE.
+ * Type: Montserrat (UI), Kalam (handwritten accents + Hindi), Beth Ellen (script flourish).
+ */
+@theme {
+  --color-brand: #c00000;
+  --color-brand-dark: #9a0000;
+  --color-brand-tint: #fdeaea;
+  --color-onyx: #3c3c3d;
+  --color-onyx-soft: #5c5c5e;
+  --color-xanthous: #f5af00;
+  --color-xanthous-tint: #fff4d6;
+  --color-coral: #eb9486;
+  --color-coral-tint: #fbe7e3;
+  --color-periwinkle: #c9c9ee;
+  --color-periwinkle-tint: #eeeefb;
+  --color-paper: #fffaf5;
 
+  --font-sans: 'Montserrat', 'Kalam', system-ui, -apple-system, sans-serif;
+  --font-display: 'Montserrat', 'Kalam', system-ui, sans-serif;
+  --font-hand: 'Kalam', 'Montserrat', cursive;
+  --font-script: 'Beth Ellen', 'Kalam', cursive;
+}
+
+@layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: var(--color-paper);
+    color: var(--color-onyx);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  /* Devanagari reads better in Kalam than in Montserrat's fallback. */
+  html[lang='hi'] body {
+    font-family: 'Kalam', 'Montserrat', system-ui, sans-serif;
+  }
+
+  ::selection {
+    background: var(--color-xanthous);
+    color: var(--color-onyx);
   }
 }
 
@@ -25,4 +56,38 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Hand-drawn underline under a word, like the brand's marker strokes. */
+.hand-underline {
+  background-image: linear-gradient(transparent 62%, color-mix(in srgb, var(--color-xanthous) 55%, transparent) 62%, color-mix(in srgb, var(--color-xanthous) 55%, transparent) 90%, transparent 90%);
+  padding: 0 0.15em;
+  border-radius: 0.2em;
+}
+
+/* Geometric band from the brand palette artwork. */
+.brand-band {
+  height: 8px;
+  background:
+    linear-gradient(90deg,
+      var(--color-brand) 0 22%,
+      var(--color-xanthous) 22% 38%,
+      var(--color-periwinkle) 38% 58%,
+      var(--color-coral) 58% 76%,
+      var(--color-onyx) 76% 100%);
+}
+
+.doodle {
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .doodle-float {
+    animation: doodle-float 6s ease-in-out infinite;
+  }
+  @keyframes doodle-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(-3deg); }
+  }
 }
