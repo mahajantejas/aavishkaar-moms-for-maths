@@ -10,7 +10,7 @@ export const UI_TEXT = {
     navShapes: 'Shapes',
     navAdmin: 'Admin',
     addGame: 'Add Game',
-    heroTitle: 'Moms for Math – Games Library',
+    heroTitle: 'Games Library',
     heroSubtitle:
       'Explore hands-on mathematics games using everyday materials at home or in the classroom. Search by activity name, grade level, math topic, or learning outcome.',
     searchPlaceholder: 'Search games, topics (Numeracy, Shapes), or learning outcomes...',
@@ -84,7 +84,7 @@ export const UI_TEXT = {
     navShapes: 'आकृतियाँ',
     navAdmin: 'एडमिन',
     addGame: 'खेल जोड़ें',
-    heroTitle: 'मॉम्स फॉर मैथ – गेम्स लाइब्रेरी',
+    heroTitle: 'गेम्स लाइब्रेरी',
     heroSubtitle:
       'घर या कक्षा में रोज़मर्रा की सामग्री के साथ गणित के सरल और रोचक खेल खोजें। खेल के नाम, कक्षा, गणित विषय या सीखने के प्रतिफल के अनुसार खोजें।',
     searchPlaceholder: 'खेल, विषय (संख्या ज्ञान, आकृतियाँ) या सीखने के प्रतिफल खोजें...',
