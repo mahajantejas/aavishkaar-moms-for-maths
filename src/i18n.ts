@@ -444,8 +444,18 @@ export function getLocalizedGameText(
   gameId: string,
   englishName: string,
   englishOutcome: string,
-  lang: Lang
+  lang: Lang,
+  hindi?: { name?: string; outcome?: string }
 ): { title: string; outcome: string } {
+  // Hindi from the sheet wins; the hard-coded table below is a fallback for
+  // games imported before the Hindi columns existed.
+  if (lang === 'hi' && (hindi?.name || hindi?.outcome)) {
+    const fallbackTitle = englishName?.trim() || englishOutcome.split('·')[0].trim() || 'Activity';
+    return {
+      title: hindi.name || fallbackTitle,
+      outcome: hindi.outcome || englishOutcome,
+    };
+  }
   if (lang === 'hi' && HI_GAME_TRANSLATIONS[gameId]) {
     const hi = HI_GAME_TRANSLATIONS[gameId];
     return { title: hi.name, outcome: hi.outcome };

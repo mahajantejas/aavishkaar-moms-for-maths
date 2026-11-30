@@ -10,9 +10,12 @@ export interface User {
 export interface Game {
   id: string;
   name: string;
+  /** Hindi title from the sheet; blank means show English in Hindi mode. */
+  nameHi: string;
   grade: string;
   topic: string;
   learningOutcome: string;
+  learningOutcomeHi: string;
   instructions: string;
   materials: string;
   additionalNotes: string;
@@ -24,6 +27,8 @@ export interface Game {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Position in the Library tab, used to order "recently added". */
+  rowIndex: number;
 }
 
 export interface FilterOptions {

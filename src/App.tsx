@@ -1,35 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
-import { BookOpen, Calculator, Languages, Plus, Shapes, ShieldCheck } from 'lucide-react';
-import { api } from './api';
-import { AdminDashboard } from './components/AdminDashboard';
+import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Calculator, Languages, Shapes } from 'lucide-react';
 import { BrandMark } from './components/BrandMark';
 import { GameDetailsView } from './components/GameDetailsView';
-import { GameFormModal } from './components/GameFormModal';
 import { LibraryHome } from './components/LibraryHome';
 import { UI_TEXT, type Lang } from './i18n';
-import type { BrandLogos, FilterOptions, Game } from './types';
+import { buildFilterOptions, filterGames, loadGames, recentGames } from './library';
+import type { BrandLogos, Game } from './types';
 
-type ActiveView = 'library' | 'details' | 'admin';
+type ActiveView = 'library' | 'details';
+
+// Logos are optional static files; BrandMark falls back to text when blank.
+const LOGOS: BrandLogos = {
+  momsForMathLogo: (import.meta.env.VITE_MOMS_FOR_MATH_LOGO as string | undefined) || '',
+  aavishkaarLogo: (import.meta.env.VITE_AAVISHKAAR_LOGO as string | undefined) || '',
+};
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
-  const [logos, setLogos] = useState<BrandLogos>({
-    momsForMathLogo: '',
-    aavishkaarLogo: '',
-  });
+  const logos = LOGOS;
 
   const [view, setView] = useState<ActiveView>('library');
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
 
-  const [games, setGames] = useState<Game[]>([]);
   const [allGames, setAllGames] = useState<Game[]>([]);
-  const [filters, setFilters] = useState<FilterOptions>({
-    grades: [],
-    hasUnassignedGrade: false,
-    topics: [],
-    learningOutcomes: [],
-    totalGames: 0,
-  });
   const [loadingGames, setLoadingGames] = useState(true);
   const [gamesError, setGamesError] = useState('');
 
@@ -39,10 +32,6 @@ export default function App() {
   const [selectedGrade, setSelectedGrade] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('');
   const [selectedOutcome, setSelectedOutcome] = useState('');
-
-  // Admin modal state
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingGame, setEditingGame] = useState<Game | null>(null);
 
   const t = UI_TEXT[lang];
 
@@ -55,46 +44,37 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const loadLibraryMetadata = useCallback(async () => {
-    try {
-      const [brandRes, filterRes, allRes] = await Promise.all([
-        api.getBrand(),
-        api.getFilterOptions(),
-        api.getGames(),
-      ]);
-      setLogos(brandRes);
-      setFilters(filterRes);
-      setAllGames(allRes.games);
-    } catch {
-      // handled in main games load
-    }
+  useEffect(() => {
+    let cancelled = false;
+    loadGames()
+      .then(({ games }) => {
+        if (!cancelled) setAllGames(games);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setGamesError(err instanceof Error ? err.message : 'Unable to load games.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingGames(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const loadFilteredGames = useCallback(async () => {
-    setLoadingGames(true);
-    setGamesError('');
-    try {
-      const res = await api.getGames({
+  const filters = useMemo(() => buildFilterOptions(allGames), [allGames]);
+  const recent = useMemo(() => recentGames(allGames, 3), [allGames]);
+  const games = useMemo(
+    () =>
+      filterGames(allGames, {
         search: debouncedSearch,
         grade: selectedGrade,
         topic: selectedTopic,
         learningOutcome: selectedOutcome,
-      });
-      setGames(res.games);
-    } catch (err) {
-      setGamesError(err instanceof Error ? err.message : 'Unable to load games.');
-    } finally {
-      setLoadingGames(false);
-    }
-  }, [debouncedSearch, selectedGrade, selectedTopic, selectedOutcome]);
-
-  useEffect(() => {
-    loadLibraryMetadata();
-  }, [loadLibraryMetadata]);
-
-  useEffect(() => {
-    loadFilteredGames();
-  }, [loadFilteredGames]);
+      }),
+    [allGames, debouncedSearch, selectedGrade, selectedTopic, selectedOutcome]
+  );
 
   function handleClearFilters() {
     setSearch('');
@@ -115,27 +95,6 @@ export default function App() {
     setSelectedGame(game);
     setView('details');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  async function handleGameSaved(saved: Game, isNew: boolean) {
-    setFormOpen(false);
-    setEditingGame(null);
-    if (selectedGame && selectedGame.id === saved.id) {
-      setSelectedGame(saved);
-    }
-    if (isNew) {
-      handleClearFilters();
-    }
-    await Promise.all([loadLibraryMetadata(), loadFilteredGames()]);
-  }
-
-  async function handleDeleteGame(gameId: string) {
-    await api.deleteGame(gameId);
-    if (selectedGame?.id === gameId) {
-      setSelectedGame(null);
-      setView('library');
-    }
-    await Promise.all([loadLibraryMetadata(), loadFilteredGames()]);
   }
 
   return (
@@ -197,17 +156,6 @@ export default function App() {
             >
               {t.navShapes}
             </button>
-            <button
-              type="button"
-              onClick={() => setView('admin')}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 ${
-                view === 'admin'
-                  ? 'text-slate-900 font-semibold border-b-2 border-blue-600'
-                  : ''
-              }`}
-            >
-              {t.navAdmin}
-            </button>
           </nav>
 
           {/* Zone 3: Language Toggle & Primary Action */}
@@ -222,17 +170,6 @@ export default function App() {
               <span>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setEditingGame(null);
-                setFormOpen(true);
-              }}
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{t.addGame}</span>
-            </button>
           </div>
         </div>
       </header>
@@ -245,7 +182,7 @@ export default function App() {
             lang={lang}
             games={games}
             allGames={allGames}
-            recentGames={allGames.slice(0, 3)}
+            recentGames={recent}
             filters={filters}
             loading={loadingGames}
             error={gamesError}
@@ -266,33 +203,10 @@ export default function App() {
           <GameDetailsView
             game={selectedGame}
             lang={lang}
-            isAdmin={true}
             onBack={() => setView('library')}
-            onEdit={(g) => {
-              setEditingGame(g);
-              setFormOpen(true);
-            }}
           />
         )}
 
-        {view === 'admin' && (
-          <AdminDashboard
-            games={allGames}
-            logos={logos}
-            lang={lang}
-            onAddGame={() => {
-              setEditingGame(null);
-              setFormOpen(true);
-            }}
-            onEditGame={(g) => {
-              setEditingGame(g);
-              setFormOpen(true);
-            }}
-            onOpenGame={handleSelectGame}
-            onDeleteGame={handleDeleteGame}
-            onLogosUpdated={setLogos}
-          />
-        )}
       </main>
 
       {/* Footer */}
@@ -306,7 +220,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-3 items-center"
       >
         <button
           type="button"
@@ -345,30 +259,8 @@ export default function App() {
           <span className="mt-0.5">{t.navShapes}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setView('admin')}
-          className={`flex flex-col items-center justify-center h-full text-[11px] font-medium ${
-            view === 'admin' ? 'text-blue-600' : 'text-slate-600'
-          }`}
-        >
-          <ShieldCheck className="w-5 h-5" />
-          <span className="mt-0.5">{t.navAdmin}</span>
-        </button>
       </nav>
 
-      {/* Add / Edit Game Modal */}
-      {formOpen && (
-        <GameFormModal
-          initialGame={editingGame}
-          existingTopics={filters.topics}
-          onClose={() => {
-            setFormOpen(false);
-            setEditingGame(null);
-          }}
-          onSaved={handleGameSaved}
-        />
-      )}
     </div>
   );
 }
