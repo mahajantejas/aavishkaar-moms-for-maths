@@ -24,15 +24,18 @@ import { GameThumbnail } from './GameThumbnail';
 interface GameDetailsViewProps {
   game: Game;
   lang: Lang;
-  isAdmin: boolean;
+  isAdmin?: boolean;
   onBack: () => void;
-  onEdit: (game: Game) => void;
+  onEdit?: (game: Game) => void;
 }
 
-export function GameDetailsView({ game, lang, isAdmin, onBack, onEdit }: GameDetailsViewProps) {
+export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }: GameDetailsViewProps) {
   const [playInline, setPlayInline] = useState(false);
   const t = UI_TEXT[lang];
-  const { title, outcome } = getLocalizedGameText(game.id, game.name, game.learningOutcome, lang);
+  const { title, outcome } = getLocalizedGameText(game.id, game.name, game.learningOutcome, lang, {
+    name: game.nameHi,
+    outcome: game.learningOutcomeHi,
+  });
   const ytId = extractYouTubeId(game.youtubeUrl);
 
   return (
@@ -47,7 +50,7 @@ export function GameDetailsView({ game, lang, isAdmin, onBack, onEdit }: GameDet
           <span>{t.backToLibrary}</span>
         </button>
 
-        {isAdmin && (
+        {isAdmin && onEdit && (
           <button
             type="button"
             onClick={() => onEdit(game)}

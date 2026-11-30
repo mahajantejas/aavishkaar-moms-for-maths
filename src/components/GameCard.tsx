@@ -17,7 +17,10 @@ interface GameCardProps {
 
 export function GameCard({ game, lang, onSelect }: GameCardProps) {
   const t = UI_TEXT[lang];
-  const { title, outcome } = getLocalizedGameText(game.id, game.name, game.learningOutcome, lang);
+  const { title, outcome } = getLocalizedGameText(game.id, game.name, game.learningOutcome, lang, {
+    name: game.nameHi,
+    outcome: game.learningOutcomeHi,
+  });
   const gradeLabel = translateGrade(game.grade, lang);
   const topicLabel = translateTopic(game.topic || 'Mathematics', lang);
   const platformLabel = game.youtubeUrl

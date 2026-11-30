@@ -66,7 +66,10 @@ export function LibraryHome({
     const map = new Map<string, string>();
     for (const g of source) {
       if (g.learningOutcome && !map.has(g.learningOutcome)) {
-        const localized = getLocalizedGameText(g.id, g.name, g.learningOutcome, lang);
+        const localized = getLocalizedGameText(g.id, g.name, g.learningOutcome, lang, {
+          name: g.nameHi,
+          outcome: g.learningOutcomeHi,
+        });
         map.set(g.learningOutcome, localized.outcome);
       }
     }
