@@ -49,6 +49,8 @@ export interface AuthStatus {
 export interface BrandLogos {
   momsForMathLogo: string;
   aavishkaarLogo: string;
+  /** White version for dark backgrounds (footer). */
+  aavishkaarLogoWhite?: string;
 }
 
 export interface ImportReportData {

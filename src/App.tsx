@@ -9,10 +9,13 @@ import type { BrandLogos, Game } from './types';
 
 type ActiveView = 'library' | 'details';
 
-// Logos are optional static files; BrandMark falls back to text when blank.
+// Aavishkaar logos ship in /public/brand (from the brand elements kit).
+// Moms for Math has no logo file yet, so BrandMark draws a wordmark unless one is set.
 const LOGOS: BrandLogos = {
   momsForMathLogo: (import.meta.env.VITE_MOMS_FOR_MATH_LOGO as string | undefined) || '',
-  aavishkaarLogo: (import.meta.env.VITE_AAVISHKAAR_LOGO as string | undefined) || '',
+  aavishkaarLogo:
+    (import.meta.env.VITE_AAVISHKAAR_LOGO as string | undefined) || '/brand/aavishkaar-logo.png',
+  aavishkaarLogoWhite: '/brand/aavishkaar-logo-white.png',
 };
 
 export default function App() {
@@ -98,9 +101,11 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col pb-16 md:pb-0">
+    <div className="min-h-screen bg-paper text-onyx flex flex-col pb-16 md:pb-0">
       {/* Top Bar (3-Zone Desktop Contract + Compact Mobile App Bar) */}
-      <header className="sticky top-0 z-30 h-14 md:h-16 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm shadow-[0_1px_0_rgba(60,60,61,0.08)]">
+        <div className="brand-band" aria-hidden="true" />
+        <div className="h-14 md:h-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand Title */}
           <BrandMark
@@ -117,7 +122,7 @@ export default function App() {
           {/* Zone 2: Desktop Nav Links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600"
+            className="hidden md:flex items-center gap-6 text-sm font-semibold text-onyx-soft"
           >
             <button
               type="button"
@@ -126,9 +131,9 @@ export default function App() {
                 setSelectedGame(null);
                 setView('library');
               }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 ${
+              className={`hover:text-brand transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent ${
                 view === 'library' && !selectedTopic
-                  ? 'text-slate-900 font-semibold border-b-2 border-blue-600'
+                  ? '!text-brand font-bold !border-brand'
                   : ''
               }`}
             >
@@ -137,9 +142,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleOpenTopicFromNav('Numeracy')}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 ${
+              className={`hover:text-brand transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent ${
                 view === 'library' && selectedTopic === 'Numeracy'
-                  ? 'text-slate-900 font-semibold border-b-2 border-blue-600'
+                  ? '!text-brand font-bold !border-brand'
                   : ''
               }`}
             >
@@ -148,9 +153,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleOpenTopicFromNav('Shapes')}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 py-1 ${
+              className={`hover:text-brand transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent ${
                 view === 'library' && selectedTopic === 'Shapes'
-                  ? 'text-slate-900 font-semibold border-b-2 border-blue-600'
+                  ? '!text-brand font-bold !border-brand'
                   : ''
               }`}
             >
@@ -164,13 +169,14 @@ export default function App() {
               type="button"
               onClick={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
               aria-label={lang === 'en' ? 'Switch language to Hindi' : 'Switch language to English'}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 border border-slate-300 bg-white hover:bg-slate-50 rounded-xl transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 text-sm font-semibold text-onyx border-2 border-onyx/15 bg-white hover:border-xanthous hover:bg-xanthous-tint rounded-full transition-colors whitespace-nowrap shrink-0"
             >
-              <Languages className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
-              <span>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
+              <Languages className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
+              <span className={lang === 'en' ? 'font-hand' : ''}>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
             </button>
 
           </div>
+        </div>
         </div>
       </header>
 
@@ -210,17 +216,24 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white px-4 sm:px-6 lg:px-8 py-5 mt-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <footer className="relative mt-12 bg-onyx text-white overflow-hidden">
+        <div className="brand-band" aria-hidden="true" />
+        <img
+          src="/brand/doodle-zigzag.png"
+          alt=""
+          aria-hidden="true"
+          className="doodle absolute right-6 top-6 w-20 opacity-30 invert hidden sm:block"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <BrandMark logos={logos} lang={lang} variant="footer" />
-          <p className="text-xs text-slate-500">{t.footerNote}</p>
+          <p className="font-hand text-sm text-white/75 text-center sm:text-right">{t.footerNote}</p>
         </div>
       </footer>
 
       {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-3 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-onyx/10 grid grid-cols-3 items-center"
       >
         <button
           type="button"
@@ -230,7 +243,7 @@ export default function App() {
             setView('library');
           }}
           className={`flex flex-col items-center justify-center h-full text-[11px] font-medium ${
-            view === 'library' && !selectedTopic ? 'text-blue-600' : 'text-slate-600'
+            view === 'library' && !selectedTopic ? 'text-brand font-bold' : 'text-onyx-soft'
           }`}
         >
           <BookOpen className="w-5 h-5" />
@@ -241,7 +254,7 @@ export default function App() {
           type="button"
           onClick={() => handleOpenTopicFromNav('Numeracy')}
           className={`flex flex-col items-center justify-center h-full text-[11px] font-medium ${
-            view === 'library' && selectedTopic === 'Numeracy' ? 'text-blue-600' : 'text-slate-600'
+            view === 'library' && selectedTopic === 'Numeracy' ? 'text-brand font-bold' : 'text-onyx-soft'
           }`}
         >
           <Calculator className="w-5 h-5" />
@@ -252,7 +265,7 @@ export default function App() {
           type="button"
           onClick={() => handleOpenTopicFromNav('Shapes')}
           className={`flex flex-col items-center justify-center h-full text-[11px] font-medium ${
-            view === 'library' && selectedTopic === 'Shapes' ? 'text-blue-600' : 'text-slate-600'
+            view === 'library' && selectedTopic === 'Shapes' ? 'text-brand font-bold' : 'text-onyx-soft'
           }`}
         >
           <Shapes className="w-5 h-5" />

@@ -44,7 +44,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 min-h-[44px] px-3 -ml-3 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+          className="inline-flex items-center gap-2 min-h-[44px] px-3 -ml-3 rounded-xl font-hand text-base font-bold text-onyx hover:text-brand hover:bg-brand-tint transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t.backToLibrary}</span>
@@ -54,7 +54,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
           <button
             type="button"
             onClick={() => onEdit(game)}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-800 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border-2 border-onyx/15 bg-white hover:bg-xanthous-tint text-sm font-semibold text-onyx transition-colors whitespace-nowrap"
           >
             <Pencil className="w-4 h-4" />
             <span>{t.editGame}</span>
@@ -62,9 +62,9 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
         )}
       </div>
 
-      <article className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <article className="relative bg-white border border-onyx/10 rounded-3xl overflow-hidden shadow-[0_12px_40px_-24px_rgba(60,60,61,0.35)]">
         {/* Video / Thumbnail Header */}
-        <div className="bg-slate-950 relative">
+        <div className="bg-onyx relative">
           {playInline && ytId ? (
             <div className="aspect-video w-full">
               <iframe
@@ -82,10 +82,10 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 <button
                   type="button"
                   onClick={() => setPlayInline(true)}
-                  className="absolute inset-0 flex items-center justify-center bg-slate-900/20 hover:bg-slate-900/35 transition-colors group"
+                  className="absolute inset-0 flex items-center justify-center bg-onyx/20 hover:bg-onyx/35 transition-colors group"
                   aria-label="Play YouTube video preview"
                 >
-                  <span className="w-16 h-16 rounded-full bg-white/95 text-slate-900 shadow-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <span className="w-18 h-18 rounded-full bg-brand text-white shadow-lg ring-4 ring-white/80 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <Play className="w-7 h-7 fill-current ml-0.5" />
                   </span>
                 </button>
@@ -94,28 +94,28 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
           )}
         </div>
 
-        <div className="p-5 sm:p-8 space-y-6">
+        <div className="relative p-5 sm:p-8 space-y-6">
+          <img src="/brand/doodle-burst.png" alt="" aria-hidden="true" className="doodle absolute top-6 right-6 w-8 sm:w-10" />
           {/* Title & Metadata */}
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-slate-600">
-              <span className="font-semibold text-slate-800 tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-onyx-soft">
+              <span className="px-3 py-1 rounded-full bg-xanthous-tint font-semibold text-onyx tabular-nums">
                 {translateGrade(game.grade, lang)}
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-semibold text-blue-700">
+              <span className="px-3 py-1 rounded-full bg-coral-tint font-semibold text-brand-dark">
                 {translateTopic(game.topic || 'Mathematics', lang)}
               </span>
               {game.sourcePage && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-slate-500 tabular-nums">
+                  <span className="font-hand text-base text-onyx-soft tabular-nums">
                     {t.compendiumPage(game.sourcePage)}
                   </span>
                 </>
               )}
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight text-balance">
+            <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-onyx leading-tight text-balance pr-10">
               {title}
             </h1>
           </div>
@@ -128,7 +128,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                   href={game.youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
                 >
                   <Youtube className="w-5 h-5" aria-hidden="true" />
                   <span>{t.watchOnYouTube}</span>
@@ -141,7 +141,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                   href={game.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-full bg-onyx hover:bg-black text-white text-sm font-semibold transition-colors"
                 >
                   <Instagram className="w-5 h-5" aria-hidden="true" />
                   <span>{t.watchOnInstagram}</span>
@@ -150,58 +150,58 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               )}
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            <div className="rounded-2xl border border-dashed border-onyx/20 bg-periwinkle-tint px-4 py-3 font-hand text-base text-onyx">
               {t.noVideoMessage}
             </div>
           )}
 
           {/* Learning Outcome */}
-          <section className="pt-5 border-t border-slate-200 space-y-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <BookOpen className="w-4 h-4 text-blue-600" aria-hidden="true" />
+          <section className="pt-5 border-t border-dashed border-onyx/15 space-y-2">
+            <h2 className="flex items-center gap-2 font-hand text-lg font-bold text-onyx">
+              <BookOpen className="w-4 h-4 text-brand" aria-hidden="true" />
               <span>{t.learningOutcome}</span>
             </h2>
-            <p className="text-base text-slate-700 leading-relaxed">{outcome}</p>
+            <p className="text-base text-onyx leading-relaxed">{outcome}</p>
           </section>
 
           {/* Instructions & Materials */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-slate-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-dashed border-onyx/15">
             <section className="space-y-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <ListChecks className="w-4 h-4 text-blue-600" aria-hidden="true" />
+              <h2 className="flex items-center gap-2 font-hand text-lg font-bold text-onyx">
+                <ListChecks className="w-4 h-4 text-brand" aria-hidden="true" />
                 <span>{t.gameInstructions}</span>
               </h2>
               {game.instructions ? (
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-onyx leading-relaxed whitespace-pre-line">
                   {game.instructions}
                 </p>
               ) : (
-                <p className="text-sm text-slate-500">{t.instructionsPending}</p>
+                <p className="text-sm text-onyx-soft italic">{t.instructionsPending}</p>
               )}
             </section>
 
             <section className="space-y-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Package className="w-4 h-4 text-amber-600" aria-hidden="true" />
+              <h2 className="flex items-center gap-2 font-hand text-lg font-bold text-onyx">
+                <Package className="w-4 h-4 text-xanthous" aria-hidden="true" />
                 <span>{t.materialsRequired}</span>
               </h2>
               {game.materials ? (
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-onyx leading-relaxed whitespace-pre-line">
                   {game.materials}
                 </p>
               ) : (
-                <p className="text-sm text-slate-500">{t.materialsPending}</p>
+                <p className="text-sm text-onyx-soft italic">{t.materialsPending}</p>
               )}
             </section>
           </div>
 
           {game.additionalNotes && (
-            <section className="pt-5 border-t border-slate-200 space-y-2">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <StickyNote className="w-4 h-4 text-slate-500" aria-hidden="true" />
+            <section className="pt-5 border-t border-dashed border-onyx/15 space-y-2">
+              <h2 className="flex items-center gap-2 font-hand text-lg font-bold text-onyx">
+                <StickyNote className="w-4 h-4 text-coral" aria-hidden="true" />
                 <span>{t.additionalNotes}</span>
               </h2>
-              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-onyx leading-relaxed whitespace-pre-line">
                 {game.additionalNotes}
               </p>
             </section>
