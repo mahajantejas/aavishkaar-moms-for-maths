@@ -162,7 +162,7 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm shadow-[0_1px_0_rgba(60,60,61,0.08)]">
         <div className="brand-band" aria-hidden="true" />
         <div className="h-14 md:h-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-7xl mx-auto h-full flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Brand Title */}
           <BrandMark
             logos={logos}
@@ -225,7 +225,7 @@ export default function App() {
               type="button"
               onClick={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
               aria-label={lang === 'en' ? 'Switch language to Hindi' : 'Switch language to English'}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 text-sm font-semibold text-onyx border-2 border-onyx/15 bg-white hover:border-xanthous hover:bg-xanthous-tint rounded-full transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 sm:px-3.5 py-1.5 text-sm font-semibold text-onyx border-2 border-onyx/15 bg-white hover:border-xanthous hover:bg-xanthous-tint rounded-full transition-colors whitespace-nowrap shrink-0"
             >
               <Languages className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
               <span className={lang === 'en' ? 'font-hand' : ''}>{lang === 'en' ? 'हिन्दी' : 'English'}</span>
