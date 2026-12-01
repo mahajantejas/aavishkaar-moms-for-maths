@@ -62,11 +62,11 @@ If `VITE_GA_MEASUREMENT_ID` is blank nothing is loaded. See `src/analytics.ts`.
 | `page_view` | Site opens | automatic (referrer, device, country) + `lang` |
 | `library_searched` | Search box settles for 800 ms | `query` (lower-cased, digit runs of 6+ removed, max 60 chars), `results_count` |
 | `library_filtered` | Grade, domain or outcome filter changes | `grade`, `domain`, `outcome` |
-| `game_opened` | A game card is opened | `game_id`, `grade`, `domain` |
-| `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `platform`, `mode` (inline / external) |
+| `game_opened` | A game card is opened | `game_id`, `game_title`, `grade`, `domain` |
+| `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `game_title`, `platform`, `mode` (inline / external) |
 
 One-time GA4 setup: register `query`, `results_count`, `grade`, `domain`,
-`outcome`, `game_id`, `platform`, `mode` and `lang` as event-scoped custom
+`outcome`, `game_id`, `game_title`, `platform`, `mode` and `lang` as event-scoped custom
 dimensions/metrics (Admin → Custom definitions), and mark `video_opened` as a
 key event.
 

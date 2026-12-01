@@ -16,9 +16,11 @@
 //   page_view        automatic, once per site load
 //   library_searched query (cleaned), results_count
 //   library_filtered grade, domain, outcome
-//   game_opened      game_id, grade, domain
-//   video_opened     game_id, platform (youtube | instagram), mode (inline | external)
+//   game_opened      game_id, game_title, grade, domain
+//   video_opened     game_id, game_title, platform (youtube | instagram), mode (inline | external)
 // Every event also carries `lang` (en | hi), the UI language.
+
+import { getPrimaryTitle, type Game } from './types';
 
 const MEASUREMENT_ID = ((import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined) || '').trim();
 
@@ -109,14 +111,24 @@ export function trackFilter(filters: { grade: string; domain: string; outcome: s
   });
 }
 
-export function trackGameOpened(game: { id: string; grade: string; topic: string }): void {
-  capture('game_opened', { game_id: game.id, grade: game.grade || null, domain: game.topic || null });
+/** English title for reports, so "top games" is readable. GA4 caps values at 100 chars. */
+function gameTitle(game: Game): string {
+  return getPrimaryTitle(game).title.slice(0, 100);
+}
+
+export function trackGameOpened(game: Game): void {
+  capture('game_opened', {
+    game_id: game.id,
+    game_title: gameTitle(game),
+    grade: game.grade || null,
+    domain: game.topic || null,
+  });
 }
 
 export function trackVideoOpened(
-  gameId: string,
+  game: Game,
   platform: 'youtube' | 'instagram',
   mode: 'inline' | 'external'
 ): void {
-  capture('video_opened', { game_id: gameId, platform, mode });
+  capture('video_opened', { game_id: game.id, game_title: gameTitle(game), platform, mode });
 }
