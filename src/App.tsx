@@ -18,9 +18,11 @@ import type { BrandLogos, Game } from './types';
 type ActiveView = 'library' | 'details';
 
 // Aavishkaar logos ship in /public/brand (from the brand elements kit).
-// Moms for Math has no logo file yet, so BrandMark draws a wordmark unless one is set.
+// Moms for Math wordmark + illustration come from the Moms for Math logo.
 const LOGOS: BrandLogos = {
-  momsForMathLogo: (import.meta.env.VITE_MOMS_FOR_MATH_LOGO as string | undefined) || '',
+  momsForMathLogo:
+    (import.meta.env.VITE_MOMS_FOR_MATH_LOGO as string | undefined) || '/brand/moms-for-math-wordmark.png',
+  momsForMathLogoWhite: '/brand/moms-for-math-wordmark-white.png',
   aavishkaarLogo:
     (import.meta.env.VITE_AAVISHKAAR_LOGO as string | undefined) || '/brand/aavishkaar-logo.png',
   aavishkaarLogoWhite: '/brand/aavishkaar-logo-white.png',

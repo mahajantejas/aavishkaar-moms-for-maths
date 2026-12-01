@@ -50,7 +50,7 @@ export function BrandMark({ logos, lang = 'en', variant = 'header', onClick }: B
             src={logos.momsForMathLogo}
             alt="Moms for Math"
             referrerPolicy="no-referrer"
-            className="h-9 w-auto max-w-[150px] object-contain"
+            className="h-7 sm:h-8 w-auto object-contain"
           />
         ) : (
           <Wordmark lang={lang} size="sm" />
@@ -97,9 +97,15 @@ export function BrandMark({ logos, lang = 'en', variant = 'header', onClick }: B
     );
   }
 
-  // Footer variant (sits on the onyx footer, so uses the white logo)
+  // Footer variant (sits on the onyx footer, so uses the white logos)
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      {logos.momsForMathLogoWhite && (
+        <>
+          <img src={logos.momsForMathLogoWhite} alt="Moms for Math" className="h-8 w-auto object-contain" />
+          <span className="h-8 w-px bg-white/25" aria-hidden="true" />
+        </>
+      )}
       {logos.aavishkaarLogoWhite || logos.aavishkaarLogo ? (
         <img
           src={logos.aavishkaarLogoWhite || logos.aavishkaarLogo}
