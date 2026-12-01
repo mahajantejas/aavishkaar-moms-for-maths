@@ -10,7 +10,7 @@ export const UI_TEXT = {
     navShapes: 'Shapes',
     navAdmin: 'Admin',
     addGame: 'Add Game',
-    heroTitle: 'Games Library',
+    heroTitle: 'Khel Pitara',
     heroSubtitle:
       'Explore hands-on mathematics games using everyday materials at home or in the classroom. Search by activity name, grade level, math topic, or learning outcome.',
     searchPlaceholder: 'Search games, topics (Numeracy, Shapes), or learning outcomes...',
@@ -60,7 +60,7 @@ export const UI_TEXT = {
     adminSubtitle:
       'Add or update math games, review imported spreadsheet data, and upload official logos.',
     addNewGame: 'Add New Game',
-    gamesLibraryTab: (count: number) => `Games Library (${count})`,
+    gamesLibraryTab: (count: number) => `Khel Pitara (${count})`,
     importAuditTab: 'Import Audit',
     brandLogosTab: 'Brand Logos',
     filterAdminPlaceholder: 'Filter games by name, learning outcome, topic, or grade...',
@@ -70,7 +70,7 @@ export const UI_TEXT = {
     filterNoVideo: 'No Video Link',
     edit: 'Edit',
     deleteGameTitle: 'Delete this game?',
-    deleteGameConfirm: 'This will permanently remove this activity from the Moms for Math Games Library.',
+    deleteGameConfirm: 'This will permanently remove this activity from the Moms for Math Khel Pitara.',
     cancel: 'Cancel',
     deleteAction: 'Delete Game',
     deleting: 'Deleting...',
@@ -84,7 +84,7 @@ export const UI_TEXT = {
     navShapes: 'आकृतियाँ',
     navAdmin: 'एडमिन',
     addGame: 'खेल जोड़ें',
-    heroTitle: 'गेम्स लाइब्रेरी',
+    heroTitle: 'खेल पिटारा',
     heroSubtitle:
       'घर या कक्षा में रोज़मर्रा की सामग्री के साथ गणित के सरल और रोचक खेल खोजें। खेल के नाम, कक्षा, गणित विषय या सीखने के प्रतिफल के अनुसार खोजें।',
     searchPlaceholder: 'खेल, विषय (संख्या ज्ञान, आकृतियाँ) या सीखने के प्रतिफल खोजें...',
@@ -132,7 +132,7 @@ export const UI_TEXT = {
     adminSubtitle:
       'गणित के खेल जोड़ें या संपादित करें, आयातित डेटा की जाँच करें और आधिकारिक लोगो अपलोड करें।',
     addNewGame: 'नया खेल जोड़ें',
-    gamesLibraryTab: (count: number) => `गेम्स लाइब्रेरी (${count})`,
+    gamesLibraryTab: (count: number) => `खेल पिटारा (${count})`,
     importAuditTab: 'इम्पोर्ट ऑडिट',
     brandLogosTab: 'ब्रांड लोगो',
     filterAdminPlaceholder: 'नाम, सीखने के प्रतिफल, विषय या कक्षा से खोजें...',
@@ -142,7 +142,7 @@ export const UI_TEXT = {
     filterNoVideo: 'वीडियो लिंक नहीं',
     edit: 'संपादित करें',
     deleteGameTitle: 'क्या आप यह खेल हटाना चाहते हैं?',
-    deleteGameConfirm: 'यह गतिविधि मॉम्स फॉर मैथ गेम्स लाइब्रेरी से स्थायी रूप से हट जाएगी।',
+    deleteGameConfirm: 'यह गतिविधि मॉम्स फॉर मैथ खेल पिटारा से स्थायी रूप से हट जाएगी।',
     cancel: 'रद्द करें',
     deleteAction: 'खेल हटाएँ',
     deleting: 'हटाया जा रहा है...',

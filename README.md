@@ -1,4 +1,4 @@
-# Moms for Math – Games Library
+# Moms for Math – Khel Pitara
 
 A static, searchable library of Aavishkaar's Moms for Math games. The games come
 from the **Library** tab of the `[World]_Games Compendium` Google Sheet; there is

@@ -8,6 +8,7 @@ import {
   type Lang,
 } from '../i18n';
 import type { BrandLogos, FilterOptions, Game } from '../types';
+import { filterGames } from '../library';
 import { GameCard } from './GameCard';
 
 interface LibraryHomeProps {
@@ -58,9 +59,8 @@ export function LibraryHome({
   );
 
   const outcomeOptions = useMemo(() => {
-    const source = selectedTopic
-      ? allGames.filter((g) => g.topic === selectedTopic)
-      : allGames;
+    // Only offer outcomes that exist for the selected grade AND topic.
+    const source = filterGames(allGames, { grade: selectedGrade, topic: selectedTopic });
     const map = new Map<string, string>();
     for (const g of source) {
       if (g.learningOutcome && !map.has(g.learningOutcome)) {
@@ -72,7 +72,7 @@ export function LibraryHome({
       }
     }
     return Array.from(map.entries()).sort((a, b) => a[1].localeCompare(b[1]));
-  }, [allGames, selectedTopic, lang]);
+  }, [allGames, selectedGrade, selectedTopic, lang]);
 
   const activeFilterCount =
     (selectedGrade ? 1 : 0) + (selectedTopic ? 1 : 0) + (selectedOutcome ? 1 : 0);
