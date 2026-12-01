@@ -18,7 +18,7 @@
 //   library_filtered grade, domain, outcome
 //   game_opened      game_id, grade, domain
 //   video_opened     game_id, platform (youtube | instagram), mode (inline | external)
-//   resource_opened  game_id, resource_index (1-based), resource_host
+//   resource_opened  game_id, section (materials | how_to_play), resource_index (1-based), resource_host
 // Every event also carries `lang` (en | hi), the UI language.
 
 const MEASUREMENT_ID = ((import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined) || '').trim();
@@ -122,12 +122,17 @@ export function trackVideoOpened(
   capture('video_opened', { game_id: gameId, platform, mode });
 }
 
-export function trackResourceOpened(gameId: string, index: number, url: string): void {
+export function trackResourceOpened(
+  gameId: string,
+  section: 'materials' | 'how_to_play',
+  index: number,
+  url: string
+): void {
   let host = '';
   try {
     host = new URL(url).hostname;
   } catch {
     // ignore
   }
-  capture('resource_opened', { game_id: gameId, resource_index: index + 1, resource_host: host || null });
+  capture('resource_opened', { game_id: gameId, section, resource_index: index + 1, resource_host: host || null });
 }

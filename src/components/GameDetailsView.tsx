@@ -31,6 +31,36 @@ interface GameDetailsViewProps {
   onEdit?: (game: Game) => void;
 }
 
+interface ResourceLinksProps {
+  links: string[];
+  label: string;
+  numbered: (label: string, n: number) => string;
+  onOpen: (index: number, url: string) => void;
+}
+
+/** Buttons for the links in a "… link" column of the Library tab. */
+function ResourceLinks({ links, label, numbered, onOpen }: ResourceLinksProps) {
+  if (links.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2 pt-2">
+      {links.map((url, i) => (
+        <a
+          key={url}
+          href={url}
+          onClick={() => onOpen(i, url)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2.5 self-start min-h-[44px] px-4 py-2 rounded-full border-2 border-xanthous bg-xanthous-tint hover:bg-xanthous text-sm font-semibold text-onyx transition-colors"
+        >
+          <FileText className="w-4 h-4" aria-hidden="true" />
+          <span>{links.length > 1 ? numbered(label, i + 1) : label}</span>
+          <ExternalLink className="w-4 h-4 opacity-70" aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }: GameDetailsViewProps) {
   const [playInline, setPlayInline] = useState(false);
   const t = UI_TEXT[lang];
@@ -185,6 +215,12 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               ) : (
                 <p className="text-sm text-onyx-soft italic">{t.instructionsPending}</p>
               )}
+              <ResourceLinks
+                links={game.howToPlayLinks}
+                label={t.openHowToPlayLink}
+                numbered={t.linkNumber}
+                onOpen={(i, url) => trackResourceOpened(game.id, 'how_to_play', i, url)}
+              />
             </section>
 
             <section className="space-y-2">
@@ -199,24 +235,12 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               ) : (
                 <p className="text-sm text-onyx-soft italic">{t.materialsPending}</p>
               )}
-              {game.resourceUrls.length > 0 && (
-                <div className="flex flex-col gap-2 pt-2">
-                  {game.resourceUrls.map((url, i) => (
-                    <a
-                      key={url}
-                      href={url}
-                      onClick={() => trackResourceOpened(game.id, i, url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2.5 self-start min-h-[44px] px-4 py-2 rounded-full border-2 border-xanthous bg-xanthous-tint hover:bg-xanthous text-sm font-semibold text-onyx transition-colors"
-                    >
-                      <FileText className="w-4 h-4" aria-hidden="true" />
-                      <span>{game.resourceUrls.length > 1 ? t.openResourceN(i + 1) : t.openResource}</span>
-                      <ExternalLink className="w-4 h-4 opacity-70" aria-hidden="true" />
-                    </a>
-                  ))}
-                </div>
-              )}
+              <ResourceLinks
+                links={game.materialsLinks}
+                label={t.openMaterialsLink}
+                numbered={t.linkNumber}
+                onOpen={(i, url) => trackResourceOpened(game.id, 'materials', i, url)}
+              />
             </section>
           </div>
 

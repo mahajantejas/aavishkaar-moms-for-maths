@@ -19,8 +19,10 @@ export interface Game {
   instructions: string;
   materials: string;
   additionalNotes: string;
-  /** Printable resources (e.g. Google Drive PDFs) from the "Resource link" column. */
-  resourceUrls: string[];
+  /** Links (e.g. Google Drive PDFs) from the "Materials link" column. */
+  materialsLinks: string[];
+  /** Links (PDF, video, worksheet…) from the "How to play link" column. */
+  howToPlayLinks: string[];
   instagramUrl: string;
   youtubeUrl: string;
   thumbnailUrl: string;

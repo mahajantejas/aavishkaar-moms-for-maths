@@ -27,7 +27,10 @@ const COL = {
   materials: 'materials',
   howToPlay: 'how to play',
   notes: 'notes',
-  resources: 'resource link',
+  materialsLinks: 'materials link',
+  howToPlayLinks: 'how to play link',
+  // Earlier name for the Materials link column, still accepted.
+  resourceLegacy: 'resource link',
   addedOn: 'added on',
 } as const;
 
@@ -91,7 +94,7 @@ function cleanUrl(value: string, allowedHost: RegExp): string {
 }
 
 /**
- * Resource link cell: one or more http(s) links (e.g. a Google Drive PDF),
+ * Materials link / How to play link cell: one or more http(s) links (e.g. a Google Drive PDF),
  * separated by new lines, spaces or commas. Anything that is not a valid
  * http(s) URL is dropped so a typo never renders a broken button.
  */
@@ -149,11 +152,15 @@ export function rowsToGames(rows: string[][]): Game[] {
 
     const concept = get('concept');
     const conceptHi = get('conceptHi');
-    const resourceUrls = parseResourceLinks(get('resources'));
+    const materialsLinks = parseResourceLinks(get('materialsLinks') || get('resourceLegacy'));
+    const howToPlayLinks = parseResourceLinks(get('howToPlayLinks'));
     const existing = byId.get(id);
     if (existing) {
-      for (const url of resourceUrls) {
-        if (!existing.resourceUrls.includes(url)) existing.resourceUrls.push(url);
+      for (const url of materialsLinks) {
+        if (!existing.materialsLinks.includes(url)) existing.materialsLinks.push(url);
+      }
+      for (const url of howToPlayLinks) {
+        if (!existing.howToPlayLinks.includes(url)) existing.howToPlayLinks.push(url);
       }
       if (concept && !existing.learningOutcome.split(' · ').includes(concept)) {
         existing.learningOutcome = [existing.learningOutcome, concept].filter(Boolean).join(' · ');
@@ -178,7 +185,8 @@ export function rowsToGames(rows: string[][]): Game[] {
       instructions: get('howToPlay'),
       materials: get('materials'),
       additionalNotes: get('notes'),
-      resourceUrls,
+      materialsLinks,
+      howToPlayLinks,
       instagramUrl,
       youtubeUrl,
       thumbnailUrl: '',
