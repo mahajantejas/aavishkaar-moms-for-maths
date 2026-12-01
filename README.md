@@ -23,7 +23,9 @@ to take a game down (don't delete the row).
 | Game title (English) | Yes | 2–5 words, shown on the card |
 | YouTube link / Instagram link | One of the two | youtu.be, youtube.com or instagram.com |
 | Game title (Hindi), Concept (Hindi) | No | Blank shows English in Hindi mode |
-| Materials, How to play, Notes | No | Shown on the game page |
+| Materials, How to play, Notes | No | Shown on the game page. Keep to 3–4 short lines; links typed here are not clickable |
+| Materials link | No | Any resource for the materials (PDF, printable cut-outs, worksheet…), e.g. a Google Drive file shared as "Anyone with the link". Shown as a button under Materials Required. Several links: one per line |
+| How to play link | No | Any resource for playing the game (rules PDF, worksheet, extra video…). Shown as a button under Game Instructions. Several links: one per line |
 | Added on, Added by | Yes | For the monthly review; not shown |
 
 Column order doesn't matter; header names do.

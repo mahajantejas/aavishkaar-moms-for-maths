@@ -53,6 +53,9 @@ export const UI_TEXT = {
     materialsPending:
       'Materials list not specified yet. Most Moms for Math games use everyday household objects.',
     additionalNotes: 'Additional Notes',
+    openMaterialsLink: 'Open materials resource',
+    openHowToPlayLink: 'Open how-to-play resource',
+    linkNumber: (label: string, n: number) => `${label} ${n}`,
     compendiumPage: (p: number) => `Compendium Page ${p}`,
     footerNote: 'Moms for Math by Aavishkaar · Educational Mathematics Games Compendium',
     developedBy: 'Developed by Aavishkaar',
@@ -125,6 +128,9 @@ export const UI_TEXT = {
     materialsPending:
       'सामग्री सूची अभी दर्ज नहीं है। अधिकांश खेल घर में उपलब्ध रोज़मर्रा की वस्तुओं से खेले जाते हैं।',
     additionalNotes: 'अतिरिक्त नोट्स',
+    openMaterialsLink: 'सामग्री संसाधन खोलें',
+    openHowToPlayLink: 'खेलने का तरीका (संसाधन) खोलें',
+    linkNumber: (label: string, n: number) => `${label} ${n}`,
     compendiumPage: (p: number) => `कंपेंडियम पृष्ठ ${p}`,
     footerNote: 'आविष्कार द्वारा मॉम्स फॉर मैथ · गणितीय खेल संग्रह',
     developedBy: 'आविष्कार द्वारा विकसित',
