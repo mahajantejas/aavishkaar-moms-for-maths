@@ -105,14 +105,26 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, allGames, loadingGames]);
 
+  // Keep the outcome only if some game still has it for this grade + topic;
+  // otherwise clear it so the dropdown never holds a hidden, stale value.
+  function outcomeFor(grade: string, topic: string): string {
+    if (!selectedOutcome) return '';
+    const stillAvailable =
+      filterGames(allGames, { grade, topic, learningOutcome: selectedOutcome }).length > 0;
+    if (!stillAvailable) setSelectedOutcome('');
+    return stillAvailable ? selectedOutcome : '';
+  }
+
   function handleGradeChange(grade: string) {
     setSelectedGrade(grade);
-    trackFilter({ grade, domain: selectedTopic, outcome: selectedOutcome });
+    const outcome = outcomeFor(grade, selectedTopic);
+    trackFilter({ grade, domain: selectedTopic, outcome });
   }
 
   function handleTopicChange(topic: string) {
     setSelectedTopic(topic);
-    trackFilter({ grade: selectedGrade, domain: topic, outcome: selectedOutcome });
+    const outcome = outcomeFor(selectedGrade, topic);
+    trackFilter({ grade: selectedGrade, domain: topic, outcome });
   }
 
   function handleOutcomeChange(outcome: string) {
@@ -143,7 +155,8 @@ export default function App() {
 
   function handleOpenTopicFromNav(topic: string) {
     setSelectedTopic(topic);
-    trackFilter({ grade: selectedGrade, domain: topic, outcome: selectedOutcome });
+    const outcome = outcomeFor(selectedGrade, topic);
+    trackFilter({ grade: selectedGrade, domain: topic, outcome });
     setSelectedGame(null);
     setView('library');
     window.scrollTo({ top: 0, behavior: 'smooth' });

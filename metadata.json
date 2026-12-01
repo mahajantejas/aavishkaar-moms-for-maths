@@ -1,5 +1,5 @@
 {
-  "name": "Moms for Math – Games Library",
+  "name": "Moms for Math – Khel Pitara",
   "description": "Searchable educational mathematics games library by Aavishkaar under the Moms for Math initiative.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
