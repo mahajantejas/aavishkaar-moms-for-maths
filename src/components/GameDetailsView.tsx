@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BookOpen,
   ExternalLink,
+  FileText,
   Instagram,
   ListChecks,
   Package,
@@ -19,7 +20,7 @@ import {
   type Lang,
 } from '../i18n';
 import { extractYouTubeId, type Game } from '../types';
-import { trackVideoOpened } from '../analytics';
+import { trackResourceOpened, trackVideoOpened } from '../analytics';
 import { GameThumbnail } from './GameThumbnail';
 
 interface GameDetailsViewProps {
@@ -197,6 +198,24 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 </p>
               ) : (
                 <p className="text-sm text-onyx-soft italic">{t.materialsPending}</p>
+              )}
+              {game.resourceUrls.length > 0 && (
+                <div className="flex flex-col gap-2 pt-2">
+                  {game.resourceUrls.map((url, i) => (
+                    <a
+                      key={url}
+                      href={url}
+                      onClick={() => trackResourceOpened(game.id, i, url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2.5 self-start min-h-[44px] px-4 py-2 rounded-full border-2 border-xanthous bg-xanthous-tint hover:bg-xanthous text-sm font-semibold text-onyx transition-colors"
+                    >
+                      <FileText className="w-4 h-4" aria-hidden="true" />
+                      <span>{game.resourceUrls.length > 1 ? t.openResourceN(i + 1) : t.openResource}</span>
+                      <ExternalLink className="w-4 h-4 opacity-70" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
               )}
             </section>
           </div>
