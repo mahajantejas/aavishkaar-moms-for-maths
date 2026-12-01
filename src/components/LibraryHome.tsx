@@ -87,9 +87,16 @@ export function LibraryHome({
           <img src="/brand/blob-periwinkle.webp" alt="" className="doodle absolute -bottom-28 -right-16 w-72 sm:w-[26rem] opacity-60" />
           <img src="/brand/blob-rose.webp" alt="" className="doodle absolute top-6 right-1/3 w-56 opacity-35 hidden lg:block" />
         </div>
-        <img src="/brand/doodle-sun.png" alt="" aria-hidden="true" className="doodle doodle-float absolute top-5 right-5 sm:top-8 sm:right-10 w-14 sm:w-24 opacity-90" />
+        {/* Mom-and-daughter illustration from the Moms for Math logo */}
+        <img
+          src="/brand/moms-for-math-figures.png"
+          alt=""
+          aria-hidden="true"
+          className="doodle absolute right-4 top-4 h-24 sm:right-10 sm:top-6 sm:h-36 lg:right-16 lg:h-44 w-auto"
+        />
+        <img src="/brand/doodle-sun.png" alt="" aria-hidden="true" className="doodle doodle-float absolute hidden lg:block top-6 right-56 w-14 opacity-80" />
 
-        <div className="pr-14 sm:pr-28">
+        <div className="pr-20 sm:pr-40 lg:pr-56">
           <div className="space-y-3 max-w-3xl">
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-onyx tracking-tight leading-[1.1] text-balance">
               {t.heroTitle}

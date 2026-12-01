@@ -51,6 +51,7 @@ export interface BrandLogos {
   aavishkaarLogo: string;
   /** White version for dark backgrounds (footer). */
   aavishkaarLogoWhite?: string;
+  momsForMathLogoWhite?: string;
 }
 
 export interface ImportReportData {

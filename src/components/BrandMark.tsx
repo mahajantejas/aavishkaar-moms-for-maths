@@ -43,25 +43,25 @@ export function BrandMark({ logos, lang = 'en', variant = 'header', onClick }: B
         type="button"
         onClick={onClick}
         aria-label={t.brandTitle}
-        className="flex items-center gap-3 text-left shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex items-center gap-2 sm:gap-3 text-left min-w-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         {logos.momsForMathLogo ? (
           <img
             src={logos.momsForMathLogo}
             alt="Moms for Math"
             referrerPolicy="no-referrer"
-            className="h-9 w-auto max-w-[150px] object-contain"
+            className="h-6 sm:h-8 w-auto object-contain shrink-0"
           />
         ) : (
           <Wordmark lang={lang} size="sm" />
         )}
         {logos.aavishkaarLogo && (
           <>
-            <span className="hidden sm:block h-7 w-px bg-onyx/15" aria-hidden="true" />
+            <span className="block h-6 sm:h-7 w-px bg-onyx/15 shrink-0" aria-hidden="true" />
             <img
               src={logos.aavishkaarLogo}
               alt="Aavishkaar"
-              className="hidden sm:block h-8 w-auto object-contain"
+              className="block h-6 sm:h-8 w-auto object-contain shrink-0"
             />
           </>
         )}
@@ -97,9 +97,15 @@ export function BrandMark({ logos, lang = 'en', variant = 'header', onClick }: B
     );
   }
 
-  // Footer variant (sits on the onyx footer, so uses the white logo)
+  // Footer variant (sits on the onyx footer, so uses the white logos)
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      {logos.momsForMathLogoWhite && (
+        <>
+          <img src={logos.momsForMathLogoWhite} alt="Moms for Math" className="h-8 w-auto object-contain" />
+          <span className="h-8 w-px bg-white/25" aria-hidden="true" />
+        </>
+      )}
       {logos.aavishkaarLogoWhite || logos.aavishkaarLogo ? (
         <img
           src={logos.aavishkaarLogoWhite || logos.aavishkaarLogo}
