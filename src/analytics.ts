@@ -16,7 +16,7 @@
 //   page_view        automatic, once per site load
 //   library_searched query (cleaned), results_count
 //   library_filtered grade, domain, outcome
-//   game_opened      game_id, grade, domain
+//   game_opened      game_id, grade ("Grade 3" or "Grades 1-5"), domain
 //   video_opened     game_id, platform (youtube | instagram), mode (inline | external)
 //   resource_opened  game_id, section (materials | how_to_play), resource_index (1-based), resource_host
 // Every event also carries `lang` (en | hi), the UI language.
@@ -110,6 +110,7 @@ export function trackFilter(filters: { grade: string; domain: string; outcome: s
   });
 }
 
+/** `grade` is the game's grade label, e.g. "Grade 3" or "Grades 1-5" (see gradesForAnalytics). */
 export function trackGameOpened(game: { id: string; grade: string; topic: string }): void {
   capture('game_opened', { game_id: game.id, grade: game.grade || null, domain: game.topic || null });
 }
