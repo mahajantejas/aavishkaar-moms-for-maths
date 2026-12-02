@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Calculator, Play, Shapes, VideoOff } from 'lucide-react';
-import { translateGrade, translateTopic, UI_TEXT, type Lang } from '../i18n';
+import { formatGrades, translateTopic, UI_TEXT, type Lang } from '../i18n';
 import { extractYouTubeId, type Game } from '../types';
 
 interface GameThumbnailProps {
@@ -28,7 +28,7 @@ export function GameThumbnail({
   const isShapes = game.topic.toLowerCase().includes('shape');
   const hasVideo = Boolean(game.youtubeUrl || game.instagramUrl);
   const topicLabel = translateTopic(game.topic || 'Mathematics', lang);
-  const gradeLabel = game.grade ? translateGrade(game.grade, lang) : '';
+  const gradeLabel = game.grades.length > 0 ? formatGrades(game.grades, lang) : '';
 
   if (resolvedThumb) {
     return (

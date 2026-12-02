@@ -12,7 +12,11 @@ export interface Game {
   name: string;
   /** Hindi title from the sheet; blank means show English in Hindi mode. */
   nameHi: string;
-  grade: string;
+  /**
+   * Every grade the game suits, in STANDARD_GRADES order (e.g. ['Grade 1', 'Grade 2']).
+   * Empty means the grade is not assigned yet.
+   */
+  grades: string[];
   topic: string;
   learningOutcome: string;
   learningOutcomeHi: string;
@@ -96,6 +100,53 @@ export const STANDARD_GRADES = [
   'Grade 7',
   'Grade 8',
 ];
+
+/** Sort order for grades: STANDARD_GRADES first, anything else after, A–Z. */
+export function compareGrades(a: string, b: string): number {
+  const ia = STANDARD_GRADES.indexOf(a);
+  const ib = STANDARD_GRADES.indexOf(b);
+  if (ia >= 0 && ib >= 0) return ia - ib;
+  if (ia >= 0) return -1;
+  if (ib >= 0) return 1;
+  return a.localeCompare(b, undefined, { numeric: true });
+}
+
+/**
+ * Reads a Grade cell into a list of grades. The cell can hold one grade or
+ * several, as produced by the sheet's multi-select dropdown or typed by hand:
+ *   "Grade 2"                     → Grade 2
+ *   "Grade 1, Grade 2, Grade 3"   → Grade 1, Grade 2, Grade 3
+ *   "Grade 1-5", "1–5", "1 to 5"  → Grade 1 … Grade 5
+ *   "1, 3"                        → Grade 1, Grade 3
+ *   "Pre-Primary, Grade 1"        → Pre-Primary, Grade 1
+ * Values it doesn't recognise are kept as written so nothing silently vanishes.
+ */
+export function parseGrades(cell: string): string[] {
+  const out = new Set<string>();
+  for (const rawPart of cell.split(/[,;/\n|]+/)) {
+    const part = rawPart.trim().replace(/\s+/g, ' ');
+    if (!part) continue;
+    if (/^pre[\s-]?primary$/i.test(part)) {
+      out.add('Pre-Primary');
+      continue;
+    }
+    const range = /^(?:grades?\s*)?(\d{1,2})\s*(?:-|–|—|to)\s*(?:grades?\s*)?(\d{1,2})$/i.exec(part);
+    if (range) {
+      let from = Number(range[1]);
+      let to = Number(range[2]);
+      if (from > to) [from, to] = [to, from];
+      for (let n = from; n <= to; n++) out.add(`Grade ${n}`);
+      continue;
+    }
+    const single = /^(?:grades?|class)?\s*(\d{1,2})$/i.exec(part);
+    if (single) {
+      out.add(`Grade ${Number(single[1])}`);
+      continue;
+    }
+    out.add(part);
+  }
+  return Array.from(out).sort(compareGrades);
+}
 
 export function extractYouTubeId(url: string): string | null {
   if (!url) return null;

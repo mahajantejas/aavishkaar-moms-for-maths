@@ -11,13 +11,15 @@ no server, database or login.
 3. The site shows it within about 5 minutes (Google's publish delay). No redeploy needed.
 
 Only rows with `Status = Live` and a YouTube or Instagram link appear. Rows that
-share the same video link are merged into one game card. Set `Status = Retired`
+share the same video link are merged into one game card, combining their grades
+and concepts (so a video can also have one row per grade when the concept
+differs by grade). Set `Status = Retired`
 to take a game down (don't delete the row).
 
 | Column | Required | Notes |
 | --- | --- | --- |
 | Status | Yes | Draft / Live / Retired |
-| Grade | Yes | Grade 1–5 |
+| Grade | Yes | One or more grades the game suits. Use the multi-select dropdown (shows as `Grade 1, Grade 2, Grade 3`); typed ranges like `Grade 1-5` or `1, 3` also work. The card shows a short label such as "Grades 1–5", and the game appears under each grade's filter |
 | Domain | Yes | Numeracy / Shapes (new values become filters automatically) |
 | Concept (English) | Yes | The learning outcome |
 | Game title (English) | Yes | 2–5 words, shown on the card |
@@ -64,7 +66,7 @@ If `VITE_GA_MEASUREMENT_ID` is blank nothing is loaded. See `src/analytics.ts`.
 | `page_view` | Site opens | automatic (referrer, device, country) + `lang` |
 | `library_searched` | Search box settles for 800 ms | `query` (lower-cased, digit runs of 6+ removed, max 60 chars), `results_count` |
 | `library_filtered` | Grade, domain or outcome filter changes | `grade`, `domain`, `outcome` |
-| `game_opened` | A game card is opened | `game_id`, `grade`, `domain` |
+| `game_opened` | A game card is opened | `game_id`, `grade` (`Grade 3`, or `Grades 1-5` for multi-grade games), `domain` |
 | `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `platform`, `mode` (inline / external) |
 
 One-time GA4 setup: register `query`, `results_count`, `grade`, `domain`,

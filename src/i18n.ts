@@ -175,6 +175,52 @@ export function translateGrade(grade: string, lang: Lang): string {
   return grade;
 }
 
+/**
+ * Short label for a game's grades, for badges:
+ *   ['Grade 3']                        → "Grade 3"        / "कक्षा 3"
+ *   ['Grade 1', …, 'Grade 5']          → "Grades 1–5"     / "कक्षा 1–5"
+ *   ['Grade 1', 'Grade 3', 'Grade 4']  → "Grades 1, 3–4"  / "कक्षा 1, 3–4"
+ *   ['Pre-Primary', 'Grade 1']         → "Pre-Primary, Grade 1"
+ *   []                                 → "Grade unassigned"
+ */
+export function formatGrades(grades: string[], lang: Lang): string {
+  if (grades.length === 0) return translateGrade('', lang);
+  if (grades.length === 1) return translateGrade(grades[0], lang);
+
+  const numbers: number[] = [];
+  const others: string[] = [];
+  for (const grade of grades) {
+    const match = /^Grade\s+(\d+)$/i.exec(grade);
+    if (match) numbers.push(Number(match[1]));
+    else others.push(translateGrade(grade, lang));
+  }
+  numbers.sort((a, b) => a - b);
+
+  // Collapse consecutive grades into ranges: 1,2,3,5 → "1–3, 5".
+  const runs: string[] = [];
+  for (let i = 0; i < numbers.length; i++) {
+    const start = numbers[i];
+    while (i + 1 < numbers.length && numbers[i + 1] === numbers[i] + 1) i++;
+    runs.push(start === numbers[i] ? `${start}` : `${start}–${numbers[i]}`);
+  }
+
+  const parts = [...others];
+  if (runs.length > 0) {
+    const isSingle = numbers.length === 1;
+    const prefix = lang === 'hi' ? 'कक्षा' : isSingle ? 'Grade' : 'Grades';
+    parts.push(`${prefix} ${runs.join(', ')}`);
+  }
+  return parts.join(', ');
+}
+
+/**
+ * Grade value for analytics. A single grade stays as before ("Grade 3") so
+ * existing GA4 reports keep matching; several become "Grades 1-5". Blank if unassigned.
+ */
+export function gradesForAnalytics(grades: string[]): string {
+  return grades.length > 0 ? formatGrades(grades, 'en').replace(/–/g, '-') : '';
+}
+
 const HI_GAME_TRANSLATIONS: Record<string, { name: string; outcome: string }> = {
   'yt-lOS1HQmVOt4': {
     name: '1–20 संख्याएँ और गिनती (1)',

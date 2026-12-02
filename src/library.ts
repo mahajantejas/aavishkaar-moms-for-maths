@@ -7,7 +7,13 @@
 // falls back to the snapshot bundled at build time (src/data/library.csv).
 
 import bundledCsv from './data/library.csv?raw';
-import { extractYouTubeId, type FilterOptions, type Game } from './types';
+import {
+  compareGrades,
+  extractYouTubeId,
+  parseGrades,
+  type FilterOptions,
+  type Game,
+} from './types';
 
 const CSV_URL: string = (import.meta.env.VITE_LIBRARY_CSV_URL as string | undefined)?.trim() || '';
 const FETCH_TIMEOUT_MS = 6000;
@@ -127,7 +133,8 @@ function deriveGameId(youtubeUrl: string, instagramUrl: string): string | null {
 /**
  * Converts Library rows into games. Only rows with Status = Live and a valid
  * YouTube or Instagram link are shown. Rows sharing the same video (one video
- * teaching several concepts) are merged into one game card.
+ * teaching several concepts) are merged into one game card. The Grade cell
+ * may list several grades; merged rows combine their grades too.
  */
 export function rowsToGames(rows: string[][]): Game[] {
   if (rows.length < 2) return [];
@@ -154,8 +161,12 @@ export function rowsToGames(rows: string[][]): Game[] {
     const conceptHi = get('conceptHi');
     const materialsLinks = parseResourceLinks(get('materialsLinks') || get('resourceLegacy'));
     const howToPlayLinks = parseResourceLinks(get('howToPlayLinks'));
+    const grades = parseGrades(get('grade'));
     const existing = byId.get(id);
     if (existing) {
+      // Same video on several rows (e.g. one row per grade): the card suits every grade listed.
+      const merged = new Set([...existing.grades, ...grades]);
+      existing.grades = Array.from(merged).sort(compareGrades);
       for (const url of materialsLinks) {
         if (!existing.materialsLinks.includes(url)) existing.materialsLinks.push(url);
       }
@@ -178,7 +189,7 @@ export function rowsToGames(rows: string[][]): Game[] {
       id,
       name: get('title'),
       nameHi: get('titleHi'),
-      grade: get('grade'),
+      grades,
       topic: get('domain'),
       learningOutcome: concept,
       learningOutcomeHi: conceptHi,
@@ -245,7 +256,7 @@ export function filterGames(games: Game[], q: GameQuery): Game[] {
   const search = (q.search || '').trim().toLowerCase();
   return games.filter((g) => {
     if (q.grade) {
-      if (q.grade === '__unassigned__' ? g.grade !== '' : g.grade !== q.grade) return false;
+      if (q.grade === '__unassigned__' ? g.grades.length > 0 : !g.grades.includes(q.grade)) return false;
     }
     if (q.topic && g.topic !== q.topic) return false;
     if (q.learningOutcome && g.learningOutcome !== q.learningOutcome) return false;
@@ -256,7 +267,7 @@ export function filterGames(games: Game[], q: GameQuery): Game[] {
         g.learningOutcome,
         g.learningOutcomeHi,
         g.topic,
-        g.grade,
+        g.grades.join(' '),
         g.materials,
         g.additionalNotes,
       ]
@@ -275,14 +286,14 @@ export function buildFilterOptions(games: Game[]): FilterOptions {
   const outcomes = new Set<string>();
   let hasUnassignedGrade = false;
   for (const g of games) {
-    if (g.grade) grades.add(g.grade);
+    if (g.grades.length > 0) g.grades.forEach((grade) => grades.add(grade));
     else hasUnassignedGrade = true;
     if (g.topic) topics.add(g.topic);
     if (g.learningOutcome) outcomes.add(g.learningOutcome);
   }
   const byNatural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
   return {
-    grades: Array.from(grades).sort(byNatural),
+    grades: Array.from(grades).sort(compareGrades),
     hasUnassignedGrade,
     topics: Array.from(topics).sort(byNatural),
     learningOutcomes: Array.from(outcomes).sort(byNatural),

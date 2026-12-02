@@ -11,7 +11,7 @@ import {
   trackGameOpened,
   trackSearch,
 } from './analytics';
-import { UI_TEXT, type Lang } from './i18n';
+import { gradesForAnalytics, UI_TEXT, type Lang } from './i18n';
 import { buildFilterOptions, filterGames, loadGames, recentGames } from './library';
 import type { BrandLogos, Game } from './types';
 
@@ -163,7 +163,7 @@ export default function App() {
   }
 
   function handleSelectGame(game: Game) {
-    trackGameOpened(game);
+    trackGameOpened({ id: game.id, grade: gradesForAnalytics(game.grades), topic: game.topic });
     setSelectedGame(game);
     setView('details');
     window.scrollTo({ top: 0, behavior: 'smooth' });

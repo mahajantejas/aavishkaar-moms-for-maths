@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import {
   getLocalizedGameText,
-  translateGrade,
+  formatGrades,
   translateTopic,
   UI_TEXT,
   type Lang,
@@ -21,7 +21,7 @@ export function GameCard({ game, lang, onSelect }: GameCardProps) {
     name: game.nameHi,
     outcome: game.learningOutcomeHi,
   });
-  const gradeLabel = translateGrade(game.grade, lang);
+  const gradeLabel = formatGrades(game.grades, lang);
   const topicLabel = translateTopic(game.topic || 'Mathematics', lang);
   const platformLabel = game.youtubeUrl
     ? game.instagramUrl

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import {
   getLocalizedGameText,
-  translateGrade,
+  formatGrades,
   translateTopic,
   UI_TEXT,
   type Lang,
@@ -135,7 +135,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-sm text-onyx-soft">
               <span className="px-3 py-1 rounded-full bg-xanthous-tint font-semibold text-onyx tabular-nums">
-                {translateGrade(game.grade, lang)}
+                {formatGrades(game.grades, lang)}
               </span>
               <span className="px-3 py-1 rounded-full bg-coral-tint font-semibold text-brand-dark">
                 {translateTopic(game.topic || 'Mathematics', lang)}
