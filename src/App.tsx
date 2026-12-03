@@ -17,6 +17,37 @@ import type { BrandLogos, Game } from './types';
 
 type ActiveView = 'library' | 'details';
 
+// Game pages get their own browser history entry (#/game/<id>) so the
+// browser back button and the phone's back swipe return to the library,
+// and a game link can be shared or reopened directly.
+const GAME_HASH = /^#\/game\/(.+)$/;
+
+function gameIdFromHash(): string | null {
+  const match = window.location.hash.match(GAME_HASH);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+}
+
+function libraryUrl(): string {
+  return window.location.pathname + window.location.search;
+}
+
+interface HistoryState {
+  view?: ActiveView;
+  /** True when the entry below this one is the library, so history.back() stays on the site. */
+  pushed?: boolean;
+  /** Library scroll position, saved on the library entry before opening a game. */
+  libraryScroll?: number;
+}
+
+function historyState(): HistoryState {
+  return (window.history.state as HistoryState | null) ?? {};
+}
+
 // Aavishkaar logos ship in /public/brand (from the brand elements kit).
 // Moms for Math wordmark + illustration come from the Moms for Math logo.
 const LOGOS: BrandLogos = {
@@ -157,17 +188,90 @@ export default function App() {
     setSelectedTopic(topic);
     const outcome = outcomeFor(selectedGrade, topic);
     trackFilter({ grade: selectedGrade, domain: topic, outcome });
-    setSelectedGame(null);
-    setView('library');
+    leaveDetailsForNav();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function handleSelectGame(game: Game) {
     trackGameOpened({ id: game.id, grade: gradesForAnalytics(game.grades), topic: game.topic });
+    // Remember where the library was scrolled, then add a history entry for the game.
+    window.history.replaceState(
+      { ...historyState(), view: 'library', libraryScroll: window.scrollY },
+      '',
+      window.location.href
+    );
+    window.history.pushState(
+      { view: 'details', pushed: true } satisfies HistoryState,
+      '',
+      `#/game/${encodeURIComponent(game.id)}`
+    );
     setSelectedGame(game);
     setView('details');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  // "Back to library" button: behave exactly like the browser back button when
+  // the library is the previous entry; otherwise (game opened from a shared
+  // link) swap the URL back to the library without leaving the site.
+  function handleBackToLibrary() {
+    if (historyState().pushed) {
+      window.history.back();
+      return;
+    }
+    window.history.replaceState({ view: 'library' } satisfies HistoryState, '', libraryUrl());
+    setSelectedGame(null);
+    setView('library');
+  }
+
+  // Header / bottom-nav links: when leaving a game page, add a library entry
+  // so the URL no longer points at the game.
+  function leaveDetailsForNav() {
+    if (view === 'details') {
+      window.history.pushState({ view: 'library' } satisfies HistoryState, '', libraryUrl());
+    }
+    setSelectedGame(null);
+    setView('library');
+  }
+
+  // Browser back/forward and phone back swipe.
+  useEffect(() => {
+    function onPopState(event: PopStateEvent) {
+      const state = (event.state as HistoryState | null) ?? {};
+      const id = gameIdFromHash();
+      const game = id ? allGames.find((g) => g.id === id) : undefined;
+      if (game) {
+        setSelectedGame(game);
+        setView('details');
+        window.scrollTo({ top: 0 });
+        return;
+      }
+      setSelectedGame(null);
+      setView('library');
+      const scroll = state.libraryScroll ?? 0;
+      // Wait for the library to render before restoring its scroll position.
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: scroll })));
+    }
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [allGames]);
+
+  // Opening a shared game link (#/game/<id>) once the library has loaded.
+  const handledInitialHash = useRef(false);
+  useEffect(() => {
+    if (loadingGames || handledInitialHash.current) return;
+    handledInitialHash.current = true;
+    const id = gameIdFromHash();
+    if (!id) return;
+    const game = allGames.find((g) => g.id === id);
+    if (!game) {
+      window.history.replaceState({ view: 'library' } satisfies HistoryState, '', libraryUrl());
+      return;
+    }
+    trackGameOpened({ id: game.id, grade: gradesForAnalytics(game.grades), topic: game.topic });
+    window.history.replaceState({ view: 'details', pushed: false } satisfies HistoryState, '', window.location.href);
+    setSelectedGame(game);
+    setView('details');
+  }, [loadingGames, allGames]);
 
   return (
     <div className="min-h-screen bg-paper text-onyx flex flex-col pb-16 md:pb-0">
@@ -183,8 +287,7 @@ export default function App() {
             variant="header"
             onClick={() => {
               setSelectedTopic('');
-              setSelectedGame(null);
-              setView('library');
+              leaveDetailsForNav();
             }}
           />
 
@@ -197,8 +300,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setSelectedTopic('');
-                setSelectedGame(null);
-                setView('library');
+                leaveDetailsForNav();
               }}
               className={`hover:text-brand transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent ${
                 view === 'library' && !selectedTopic
@@ -278,7 +380,7 @@ export default function App() {
           <GameDetailsView
             game={selectedGame}
             lang={lang}
-            onBack={() => setView('library')}
+            onBack={handleBackToLibrary}
           />
         )}
 
@@ -308,8 +410,7 @@ export default function App() {
           type="button"
           onClick={() => {
             setSelectedTopic('');
-            setSelectedGame(null);
-            setView('library');
+            leaveDetailsForNav();
           }}
           className={`flex flex-col items-center justify-center h-full text-[11px] font-medium ${
             view === 'library' && !selectedTopic ? 'text-brand font-bold' : 'text-onyx-soft'

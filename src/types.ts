@@ -171,6 +171,25 @@ export function extractYouTubeId(url: string): string | null {
   return null;
 }
 
+/**
+ * Instagram embed URL for a post or reel link (instagram.com/p/<code>/ or
+ * /reel/<code>/), or null if the link isn't one Instagram can embed.
+ */
+export function instagramEmbedUrl(url: string): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname.toLowerCase().endsWith('instagram.com')) return null;
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    const kind = parts[0] === 'reels' ? 'reel' : parts[0];
+    const code = parts[1];
+    if (!code || !['p', 'reel', 'tv'].includes(kind)) return null;
+    return `https://www.instagram.com/${kind}/${encodeURIComponent(code)}/embed/`;
+  } catch {
+    return null;
+  }
+}
+
 export function getPrimaryTitle(game: Game): { title: string; isPendingName: boolean } {
   if (game.name && game.name.trim()) {
     return { title: game.name.trim(), isPendingName: false };

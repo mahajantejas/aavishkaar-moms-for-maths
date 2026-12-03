@@ -19,7 +19,7 @@ import {
   UI_TEXT,
   type Lang,
 } from '../i18n';
-import { extractYouTubeId, type Game } from '../types';
+import { extractYouTubeId, instagramEmbedUrl, type Game } from '../types';
 import { trackResourceOpened, trackVideoOpened } from '../analytics';
 import { GameThumbnail } from './GameThumbnail';
 
@@ -69,6 +69,8 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
     outcome: game.learningOutcomeHi,
   });
   const ytId = extractYouTubeId(game.youtubeUrl);
+  // YouTube wins when a game has both; Instagram plays inline only when there's no YouTube video.
+  const igEmbed = ytId ? null : instagramEmbedUrl(game.instagramUrl);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -107,9 +109,51 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 allowFullScreen
               />
             </div>
+          ) : playInline && igEmbed ? (
+            // Instagram's player is portrait (video + its own header/caption bar).
+            <div className="flex justify-center bg-onyx">
+              <iframe
+                src={igEmbed}
+                title={title}
+                className="w-full max-w-[400px] h-[min(720px,85vh)] border-0 bg-white"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                allowFullScreen
+                scrolling="no"
+              />
+            </div>
           ) : (
-            <div className="relative">
+            <div className="relative group">
               <GameThumbnail game={game} lang={lang} aspectClass="aspect-video max-h-[420px]" />
+              {igEmbed && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackVideoOpened(game.id, 'instagram', 'inline');
+                    setPlayInline(true);
+                  }}
+                  className="absolute inset-0 flex items-center justify-center bg-onyx/20 hover:bg-onyx/35 transition-colors"
+                  aria-label={t.watchOnInstagram}
+                >
+                  <span className="w-18 h-18 rounded-full bg-brand text-white shadow-lg ring-4 ring-white/80 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <Instagram className="w-7 h-7" aria-hidden="true" />
+                  </span>
+                </button>
+              )}
+              {!ytId && !igEmbed && game.instagramUrl && (
+                // Link Instagram can't embed (e.g. a profile): open it in a new tab instead.
+                <a
+                  href={game.instagramUrl}
+                  onClick={() => trackVideoOpened(game.id, 'instagram', 'external')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute inset-0 flex items-center justify-center bg-onyx/20 hover:bg-onyx/35 transition-colors"
+                  aria-label={t.watchOnInstagram}
+                >
+                  <span className="w-18 h-18 rounded-full bg-brand text-white shadow-lg ring-4 ring-white/80 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <Instagram className="w-7 h-7" aria-hidden="true" />
+                  </span>
+                </a>
+              )}
               {ytId && (
                 <button
                   type="button"
