@@ -49,35 +49,45 @@ Without `VITE_LIBRARY_CSV_URL` the app uses the bundled snapshot in
 - Output directory: `dist`
 - Environment variables:
   - `VITE_LIBRARY_CSV_URL` = the published CSV URL
-  - `VITE_GA_MEASUREMENT_ID` = GA4 Measurement ID (optional, see below)
+  - `VITE_POSTHOG_KEY` = PostHog project token, `phc_…` (optional, see below)
+  - `VITE_POSTHOG_HOST` = `https://us.i.posthog.com`
 
 `npm run build` first refreshes `src/data/library.csv` from the sheet (the
 fallback used if Google is unreachable), then runs `vite build`.
 
 ## Usage analytics
 
-The site sends 5 anonymous events to Google Analytics 4 with Consent Mode set
-to `denied` for all storage before the tag loads: GA4 sends cookieless pings
-and sets no cookies, there is no login or personal data, so no cookie banner.
-If `VITE_GA_MEASUREMENT_ID` is blank nothing is loaded. See `src/analytics.ts`.
+Two layers, both cookieless, so there is no cookie banner:
 
-| Event | Fires when | Parameters |
+- **Cloudflare Web Analytics** for visits, referrers and countries (no code).
+- **PostHog** for what people do in the library: the events below, sent with
+  `cookieless_mode: 'always'`. PostHog writes nothing to cookies or browser
+  storage; unique daily visitors come from a hash computed on PostHog's servers.
+  No login, no `identify()`, no autocapture, replay or surveys. If
+  `VITE_POSTHOG_KEY` is blank nothing is loaded. See `src/analytics.ts`.
+
+Every event is stored and reportable straight away, however low the traffic.
+
+| Event | Fires when | Properties |
 | --- | --- | --- |
-| `page_view` | Site opens | automatic (referrer, device, country) + `lang` |
+| `$pageview` | Site opens | URL, referrer, device (added by PostHog) + `lang` |
 | `library_searched` | Search box settles for 800 ms | `query` (lower-cased, digit runs of 6+ removed, max 60 chars), `results_count` |
 | `library_filtered` | Grade, domain or outcome filter changes | `grade`, `domain`, `outcome` |
 | `game_opened` | A game card is opened | `game_id`, `grade` (`Grade 3`, or `Grades 1-5` for multi-grade games), `domain` |
 | `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `platform`, `mode` (inline / external) |
+| `resource_opened` | A Materials or How to play link is opened | `game_id`, `section`, `resource_index`, `resource_host` |
 
-One-time GA4 setup: register `query`, `results_count`, `grade`, `domain`,
-`outcome`, `game_id`, `platform`, `mode` and `lang` as event-scoped custom
-dimensions/metrics (Admin → Custom definitions), and mark `video_opened` as a
-key event.
+One-time PostHog setup:
 
-**Known limit:** GA4 makes consent-denied events fully reportable only after
-behavioural modelling activates, which needs consenting users and volume. With
-no banner, standard reports may stay thin. Verify events in DebugView /
-Realtime, and use Cloudflare Web Analytics for visit counts.
+1. Settings → Project → Web analytics → turn on **Cookieless server hash mode**
+   (PostHog drops cookieless events without it).
+2. Settings → Project → General → IP data capture → discard client IP.
+3. Settings → Project → Autocapture & heatmaps → turn off autocapture, heatmaps
+   and dead clicks (the site sends named events only).
+
+**Known limit:** without cookies the same person on another day or device counts
+as a new visitor, so there is no reliable returning-visitor or retention number.
+PostHog does no GeoIP lookup in cookieless mode; use Cloudflare for countries.
 
 Cloudflare Web Analytics (visit counts, no code) is a separate toggle:
 Pages project → Metrics → Web Analytics → Enable.
