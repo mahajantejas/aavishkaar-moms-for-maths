@@ -20,10 +20,12 @@
 //   $pageview        once per site load (PostHog adds URL, referrer, device; no GeoIP in cookieless mode)
 //   library_searched query (cleaned), results_count
 //   library_filtered grade, domain, outcome
-//   game_opened      game_id, grade ("Grade 3" or "Grades 1-5"), domain
-//   video_opened     game_id, platform (youtube | instagram), mode (inline | external)
-//   resource_opened  game_id, section (materials | how_to_play), resource_index (1-based), resource_host
+//   game_opened      game_id, game_title, grade ("Grade 3" or "Grades 1-5"), domain
+//   video_opened     game_id, game_title, platform (youtube | instagram), mode (inline | external)
+//   resource_opened  game_id, game_title, section (materials | how_to_play), resource_index (1-based), resource_host
 // Every event also carries `lang` (en | hi), the UI language.
+
+import { getPrimaryTitle, type Game } from './types';
 
 const POSTHOG_KEY = ((import.meta.env.VITE_POSTHOG_KEY as string | undefined) || '').trim();
 const POSTHOG_HOST = (
@@ -144,21 +146,31 @@ export function trackFilter(filters: { grade: string; domain: string; outcome: s
   });
 }
 
+/** English title for reports, so "top games" reads as names, not IDs. Capped at 100 chars. */
+function gameTitle(game: Game): string {
+  return getPrimaryTitle(game).title.slice(0, 100);
+}
+
 /** `grade` is the game's grade label, e.g. "Grade 3" or "Grades 1-5" (see gradesForAnalytics). */
-export function trackGameOpened(game: { id: string; grade: string; topic: string }): void {
-  capture('game_opened', { game_id: game.id, grade: game.grade || null, domain: game.topic || null });
+export function trackGameOpened(game: Game, grade: string): void {
+  capture('game_opened', {
+    game_id: game.id,
+    game_title: gameTitle(game),
+    grade: grade || null,
+    domain: game.topic || null,
+  });
 }
 
 export function trackVideoOpened(
-  gameId: string,
+  game: Game,
   platform: 'youtube' | 'instagram',
   mode: 'inline' | 'external'
 ): void {
-  capture('video_opened', { game_id: gameId, platform, mode });
+  capture('video_opened', { game_id: game.id, game_title: gameTitle(game), platform, mode });
 }
 
 export function trackResourceOpened(
-  gameId: string,
+  game: Game,
   section: 'materials' | 'how_to_play',
   index: number,
   url: string
@@ -169,5 +181,5 @@ export function trackResourceOpened(
   } catch {
     // ignore
   }
-  capture('resource_opened', { game_id: gameId, section, resource_index: index + 1, resource_host: host || null });
+  capture('resource_opened', { game_id: game.id, game_title: gameTitle(game), section, resource_index: index + 1, resource_host: host || null });
 }

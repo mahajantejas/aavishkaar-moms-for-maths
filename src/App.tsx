@@ -193,7 +193,7 @@ export default function App() {
   }
 
   function handleSelectGame(game: Game) {
-    trackGameOpened({ id: game.id, grade: gradesForAnalytics(game.grades), topic: game.topic });
+    trackGameOpened(game, gradesForAnalytics(game.grades));
     // Remember where the library was scrolled, then add a history entry for the game.
     window.history.replaceState(
       { ...historyState(), view: 'library', libraryScroll: window.scrollY },
@@ -267,7 +267,7 @@ export default function App() {
       window.history.replaceState({ view: 'library' } satisfies HistoryState, '', libraryUrl());
       return;
     }
-    trackGameOpened({ id: game.id, grade: gradesForAnalytics(game.grades), topic: game.topic });
+    trackGameOpened(game, gradesForAnalytics(game.grades));
     window.history.replaceState({ view: 'details', pushed: false } satisfies HistoryState, '', window.location.href);
     setSelectedGame(game);
     setView('details');
