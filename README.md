@@ -73,9 +73,9 @@ Every event is stored and reportable straight away, however low the traffic.
 | `$pageview` | Site opens | URL, referrer, device (added by PostHog) + `lang` |
 | `library_searched` | Search box settles for 800 ms | `query` (lower-cased, digit runs of 6+ removed, max 60 chars), `results_count` |
 | `library_filtered` | Grade, domain or outcome filter changes | `grade`, `domain`, `outcome` |
-| `game_opened` | A game card is opened | `game_id`, `grade` (`Grade 3`, or `Grades 1-5` for multi-grade games), `domain` |
-| `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `platform`, `mode` (inline / external) |
-| `resource_opened` | A Materials or How to play link is opened | `game_id`, `section`, `resource_index`, `resource_host` |
+| `game_opened` | A game card is opened | `game_id`, `game_title`, `grade` (`Grade 3`, or `Grades 1-5` for multi-grade games), `domain` |
+| `video_opened` | Inline play, or YouTube/Instagram button | `game_id`, `game_title`, `platform`, `mode` (inline / external) |
+| `resource_opened` | A Materials or How to play link is opened | `game_id`, `game_title`, `section`, `resource_index`, `resource_host` |
 
 One-time PostHog setup:
 

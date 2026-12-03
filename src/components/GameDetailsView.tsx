@@ -128,7 +128,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 <button
                   type="button"
                   onClick={() => {
-                    trackVideoOpened(game.id, 'instagram', 'inline');
+                    trackVideoOpened(game, 'instagram', 'inline');
                     setPlayInline(true);
                   }}
                   className="absolute inset-0 flex items-center justify-center bg-onyx/20 hover:bg-onyx/35 transition-colors"
@@ -143,7 +143,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 // Link Instagram can't embed (e.g. a profile): open it in a new tab instead.
                 <a
                   href={game.instagramUrl}
-                  onClick={() => trackVideoOpened(game.id, 'instagram', 'external')}
+                  onClick={() => trackVideoOpened(game, 'instagram', 'external')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="absolute inset-0 flex items-center justify-center bg-onyx/20 hover:bg-onyx/35 transition-colors"
@@ -158,7 +158,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 <button
                   type="button"
                   onClick={() => {
-                    trackVideoOpened(game.id, 'youtube', 'inline');
+                    trackVideoOpened(game, 'youtube', 'inline');
                     setPlayInline(true);
                   }}
                   className="absolute inset-0 flex items-center justify-center bg-onyx/20 hover:bg-onyx/35 transition-colors group"
@@ -205,7 +205,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               {game.youtubeUrl && (
                 <a
                   href={game.youtubeUrl}
-                  onClick={() => trackVideoOpened(game.id, 'youtube', 'external')}
+                  onClick={() => trackVideoOpened(game, 'youtube', 'external')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-full bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
@@ -219,7 +219,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
               {game.instagramUrl && (
                 <a
                   href={game.instagramUrl}
-                  onClick={() => trackVideoOpened(game.id, 'instagram', 'external')}
+                  onClick={() => trackVideoOpened(game, 'instagram', 'external')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 rounded-full bg-onyx hover:bg-black text-white text-sm font-semibold transition-colors"
@@ -263,7 +263,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 links={game.howToPlayLinks}
                 label={t.openHowToPlayLink}
                 numbered={t.linkNumber}
-                onOpen={(i, url) => trackResourceOpened(game.id, 'how_to_play', i, url)}
+                onOpen={(i, url) => trackResourceOpened(game, 'how_to_play', i, url)}
               />
             </section>
 
@@ -283,7 +283,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
                 links={game.materialsLinks}
                 label={t.openMaterialsLink}
                 numbered={t.linkNumber}
-                onOpen={(i, url) => trackResourceOpened(game.id, 'materials', i, url)}
+                onOpen={(i, url) => trackResourceOpened(game, 'materials', i, url)}
               />
             </section>
           </div>
