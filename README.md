@@ -91,3 +91,34 @@ PostHog does no GeoIP lookup in cookieless mode; use Cloudflare for countries.
 
 Cloudflare Web Analytics (visit counts, no code) is a separate toggle:
 Pages project → Metrics → Web Analytics → Enable.
+
+## Licence and brand use
+
+This repository contains three kinds of material, each under different terms.
+
+| What | Where | Terms |
+| --- | --- | --- |
+| Source code | Everything not listed below (`src/` code, `scripts/`, config files) | [MIT](LICENSE) |
+| Games content | `src/data/library.csv`, the game titles and learning outcomes in `src/i18n.ts`, and the game text shown on the site (titles, concepts, materials, how to play, notes) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
+| Brand assets | `public/brand/` (logos, wordmarks, illustrations, doodles, watercolour blobs, favicon) and the names Aavishkaar, Moms for Math and Khel Pitara | All rights reserved |
+
+**Code.** You may reuse, change and redistribute the code, including to run a
+games library for your own organisation, under the MIT licence.
+
+**Games content.** © Aavishkaar. You may share and adapt the games for
+non-commercial purposes, as long as you credit Aavishkaar (for example
+"Game from Moms for Math by Aavishkaar") and release your adaptations under
+the same licence. Selling the games, or kits or materials based on them,
+needs Aavishkaar's permission.
+
+**Brand assets.** The logos, artwork and names above are not covered by
+either licence. If you reuse this code, replace everything in `public/brand/`
+with your own branding and don't present your site as Aavishkaar's or as
+Moms for Math.
+
+The videos on YouTube and Instagram and the files behind "Materials link" and
+"How to play link" stay under their own terms; the site only links to or
+embeds them. Fonts load from Google Fonts under their own open licences, and
+npm dependencies under theirs.
+
+For permissions, contact Aavishkaar.

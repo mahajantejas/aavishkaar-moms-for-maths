@@ -1,12 +1,3 @@
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: 'user' | 'admin';
-  authProvider: string;
-  createdAt?: string;
-}
-
 export interface Game {
   id: string;
   name: string;
@@ -47,46 +38,12 @@ export interface FilterOptions {
   totalGames: number;
 }
 
-export interface AuthStatus {
-  hasAdmin: boolean;
-  googleConfigured: boolean;
-  passcodeConfigured: boolean;
-  user: User | null;
-}
-
 export interface BrandLogos {
   momsForMathLogo: string;
   aavishkaarLogo: string;
   /** White version for dark backgrounds (footer). */
   aavishkaarLogoWhite?: string;
   momsForMathLogoWhite?: string;
-}
-
-export interface ImportReportData {
-  summary: {
-    totalSourceRows: number;
-    totalImportedEntries: number;
-    videoBackedGames: number;
-    youtubeVideos: number;
-    instagramReelsOrPosts: number;
-    unlinkedConceptRows: number;
-    duplicateLinkReferencesMerged: number;
-    flaggedIssues: {
-      category: string;
-      count: number;
-      description: string;
-    }[];
-    misplacedRowNote: string;
-  };
-  importedAt: string | null;
-  liveStats: {
-    totalGames: number;
-    missingName: number;
-    missingGrade: number;
-    missingVideo: number;
-    missingInstructions: number;
-    missingMaterials: number;
-  };
 }
 
 export const STANDARD_GRADES = [
