@@ -7,7 +7,6 @@ import {
   Instagram,
   ListChecks,
   Package,
-  Pencil,
   Play,
   StickyNote,
   Youtube,
@@ -26,9 +25,7 @@ import { GameThumbnail } from './GameThumbnail';
 interface GameDetailsViewProps {
   game: Game;
   lang: Lang;
-  isAdmin?: boolean;
   onBack: () => void;
-  onEdit?: (game: Game) => void;
 }
 
 interface ResourceLinksProps {
@@ -61,7 +58,7 @@ function ResourceLinks({ links, label, numbered, onOpen }: ResourceLinksProps) {
   );
 }
 
-export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }: GameDetailsViewProps) {
+export function GameDetailsView({ game, lang, onBack }: GameDetailsViewProps) {
   const [playInline, setPlayInline] = useState(false);
   const t = UI_TEXT[lang];
   const { title, outcome } = getLocalizedGameText(game.id, game.name, game.learningOutcome, lang, {
@@ -74,7 +71,7 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center">
         <button
           type="button"
           onClick={onBack}
@@ -83,17 +80,6 @@ export function GameDetailsView({ game, lang, isAdmin = false, onBack, onEdit }:
           <ArrowLeft className="w-4 h-4" />
           <span>{t.backToLibrary}</span>
         </button>
-
-        {isAdmin && onEdit && (
-          <button
-            type="button"
-            onClick={() => onEdit(game)}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border-2 border-onyx/15 bg-white hover:bg-xanthous-tint text-sm font-semibold text-onyx transition-colors whitespace-nowrap"
-          >
-            <Pencil className="w-4 h-4" />
-            <span>{t.editGame}</span>
-          </button>
-        )}
       </div>
 
       <article className="relative bg-white border border-onyx/10 rounded-3xl overflow-hidden shadow-[0_12px_40px_-24px_rgba(60,60,61,0.35)]">
